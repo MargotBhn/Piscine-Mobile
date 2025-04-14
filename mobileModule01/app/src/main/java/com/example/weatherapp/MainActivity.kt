@@ -1,41 +1,31 @@
 package com.example.weatherapp
 
 import android.os.Bundle
-import android.widget.Button
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,10 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.weatherapp.presentation.WeatherDays
@@ -67,10 +57,24 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun WeatherApp() {
+
     var selectedTabIndex by remember { mutableIntStateOf(1) }
+
     val state = rememberPagerState(initialPage = selectedTabIndex) { WeatherDays.entries.size }
 
+    val configuration = LocalConfiguration.current
+    val screenWidth = configuration.screenWidthDp
+    val screenHeight = configuration.screenHeightDp
+
+
+    // Calculate adaptive font sizes based on the smallest screen dimension
+    val adaptiveFontSize = (minOf(screenWidth, screenHeight) / 25).sp
+
+
+
+
     LaunchedEffect(selectedTabIndex) {
+
         state.animateScrollToPage(selectedTabIndex)
     }
     LaunchedEffect(state.currentPage, state.isScrollInProgress) {
@@ -79,16 +83,26 @@ fun WeatherApp() {
         }
     }
 
-    Scaffold(topBar = {
-        TopBar()
-    }, bottomBar = {
-        BottomBar(
-            selectedTabIndex, tabClicked = { newIndex -> selectedTabIndex = newIndex })
-    }) { contentPadding ->
+
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        topBar = {
+            TopBar()
+        }, bottomBar = {
+            BottomBar(
+                selectedTabIndex,
+                tabClicked = { newIndex ->
+                    selectedTabIndex = newIndex
+                    },
+                adaptiveFontSize
+            )
+        }) { contentPadding ->
         Content(
             contentPadding = contentPadding, state = state
         )
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,15 +111,23 @@ fun TopBar() {
     CenterAlignedTopAppBar(
         title = {
             Text(text = "TopBar")
-        })
+        },
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            titleContentColor = MaterialTheme.colorScheme.primary
+        )
+    )
 
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomBar(
-    selectedTabIndex: Int, tabClicked: (Int) -> Unit
+    selectedTabIndex: Int,
+    tabClicked: (Int) -> Unit,
+    adaptiveFontSize: TextUnit
 ) {
+
 
     BottomAppBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -113,7 +135,6 @@ fun BottomBar(
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
             modifier = Modifier.fillMaxWidth()
-            //        modifier = Modifier.background(color = MaterialTheme.colorScheme.background)
         ) {
             WeatherDays.entries.forEachIndexed { index, dayTab ->
                 Button(
@@ -126,17 +147,20 @@ fun BottomBar(
                     ),
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 8.dp, end = 8.dp)
+                        .padding(start = 5.dp, end = 5.dp)
 
 
                 ) {
                     Column(
+
+
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
                         Text(
                             text = dayTab.title,
-                            fontSize = 15.sp,
-                            fontWeight = if (index == selectedTabIndex) FontWeight.ExtraBold else FontWeight.Normal,
+                            fontSize = adaptiveFontSize,
+                            fontWeight = FontWeight.Normal,
                             color = MaterialTheme.colorScheme.primary
 
                         )
@@ -163,9 +187,11 @@ fun Content(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
 
+
         modifier = Modifier
             .padding(contentPadding)
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
 
     ) {
         HorizontalPager(
