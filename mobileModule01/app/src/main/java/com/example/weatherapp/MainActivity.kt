@@ -71,16 +71,18 @@ fun WeatherApp() {
     val adaptiveFontSize = (minOf(screenWidth, screenHeight) / 25).sp
 
 
-
-
+    // This effect animates to the selected tab when a button is clicked
     LaunchedEffect(selectedTabIndex) {
 
         state.animateScrollToPage(selectedTabIndex)
     }
-    LaunchedEffect(state.currentPage, state.isScrollInProgress) {
-        if (!state.isScrollInProgress) {
-            selectedTabIndex = state.currentPage
-        }
+
+    // This effect updates the selected tab index when the page changes due to swipe
+    LaunchedEffect(state.currentPage) {
+        // targetPage represents the page that the user intends to go to
+        // - During animation, currentPage might change several times (causing flicker)
+        // - targetPage only changes when the final destination is determined
+        selectedTabIndex = state.targetPage
     }
 
 
@@ -94,7 +96,7 @@ fun WeatherApp() {
                 selectedTabIndex,
                 tabClicked = { newIndex ->
                     selectedTabIndex = newIndex
-                    },
+                },
                 adaptiveFontSize
             )
         }) { contentPadding ->
