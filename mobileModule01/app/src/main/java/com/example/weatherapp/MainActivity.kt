@@ -1,26 +1,40 @@
 package com.example.weatherapp
 
 import android.os.Bundle
+import android.widget.Button
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.BottomAppBarDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,9 +44,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.weatherapp.presentation.WeatherDays
 import com.example.weatherapp.ui.theme.Weather_appTheme
 
@@ -89,46 +106,52 @@ fun TopBar() {
 fun BottomBar(
     selectedTabIndex: Int, tabClicked: (Int) -> Unit
 ) {
-    BottomAppBar(
-        modifier = Modifier
-            .background(Color.Blue)
-    ) {
-        TabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier
-                .background(Color.Green)
-        ) {
 
+    BottomAppBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceAround,
+            modifier = Modifier.fillMaxWidth()
+            //        modifier = Modifier.background(color = MaterialTheme.colorScheme.background)
+        ) {
             WeatherDays.entries.forEachIndexed { index, dayTab ->
-                Column(
+                Button(
+                    onClick = {
+                        tabClicked(index)
+                    },
+                    shape = RoundedCornerShape(100),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (index != selectedTabIndex) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background
+                    ),
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Yellow)
-                )
-                {
-                    Tab(
-                        selected = index == selectedTabIndex, onClick = {
-                            tabClicked(index)
-                        },
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            //.background(Color.Green)
+                        .weight(1f)
+                        .padding(start = 8.dp, end = 8.dp)
+
+
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = dayTab.title,
-                            fontWeight = if (index == selectedTabIndex) FontWeight.ExtraBold else FontWeight.Light
+                            fontSize = 15.sp,
+                            fontWeight = if (index == selectedTabIndex) FontWeight.ExtraBold else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.primary
+
                         )
                         Icon(
                             imageVector = if (index == selectedTabIndex) dayTab.iconSelected else dayTab.iconUnselectec,
                             contentDescription = dayTab.title,
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
             }
+
         }
     }
-
 }
 
 @Composable
@@ -143,7 +166,6 @@ fun Content(
         modifier = Modifier
             .padding(contentPadding)
             .fillMaxSize()
-            .background(Color.Red)
 
     ) {
         HorizontalPager(
