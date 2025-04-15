@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,30 +14,44 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -58,9 +74,14 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WeatherApp() {
 
-    var selectedTabIndex by remember { mutableIntStateOf(1) }
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    val state = rememberPagerState(initialPage = selectedTabIndex) { WeatherDays.entries.size }
+    val pagerState = rememberPagerState(initialPage = selectedTabIndex) { WeatherDays.entries.size }
+
+    var searchLocation by rememberSaveable { mutableStateOf("") }
+
+    val focusManager = LocalFocusManager.current
+
 
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp
@@ -73,24 +94,26 @@ fun WeatherApp() {
 
     // This effect animates to the selected tab when a button is clicked
     LaunchedEffect(selectedTabIndex) {
-
-        state.animateScrollToPage(selectedTabIndex)
+        pagerState.animateScrollToPage(selectedTabIndex)
     }
 
     // This effect updates the selected tab index when the page changes due to swipe
-    LaunchedEffect(state.currentPage) {
+    LaunchedEffect(pagerState.currentPage) {
         // targetPage represents the page that the user intends to go to
         // - During animation, currentPage might change several times (causing flicker)
         // - targetPage only changes when the final destination is determined
-        selectedTabIndex = state.targetPage
+        selectedTabIndex = pagerState.targetPage
     }
 
 
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        //   containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
-            TopBar()
+            TopBar(
+                searchLocation = { data -> searchLocation = data },
+                focusManager = focusManager
+            )
         }, bottomBar = {
             BottomBar(
                 selectedTabIndex,
@@ -101,7 +124,10 @@ fun WeatherApp() {
             )
         }) { contentPadding ->
         Content(
-            contentPadding = contentPadding, state = state
+            contentPadding = contentPadding,
+            pagerState = pagerState,
+            searchLocation = searchLocation,
+            focusManager = focusManager
         )
     }
 
@@ -109,18 +135,83 @@ fun WeatherApp() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar() {
-    CenterAlignedTopAppBar(
+fun TopBar(
+    searchLocation: (String) -> Unit,
+    focusManager: FocusManager
+) {
+    var enteredText by rememberSaveable { mutableStateOf("") }
+
+    TopAppBar(
         title = {
-            Text(text = "TopBar")
+            Row(modifier = Modifier.fillMaxSize())
+            {
+//                Column(
+//                    modifier = Modifier.weight(0.8f)
+//                ) {
+                    TextField(
+                        value = enteredText,
+                        onValueChange = { data -> enteredText = data },
+                        label = { Text(text = "Location") },
+                        singleLine = true,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search Location"
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Search
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                searchLocation(enteredText)
+                                enteredText = ""
+                                focusManager.clearFocus()
+                            }
+                        ),
+
+
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            .weight(1f)
+                            //.fillMaxSize()
+
+                    )
+//                }
+//                Column(
+//                    modifier = Modifier.weight(0.2f)
+//                ) {
+                    IconButton(
+                        onClick = {
+                            searchLocation("Geolocation")
+                            focusManager.clearFocus()
+                                  },
+//                        modifier = Modifier
+//                            .fillMaxSize()
+//                            .padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
+                    ) {
+
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "Search Current Location",
+                            modifier = Modifier
+                              //  .fillMaxSize()
+                               // .padding(start = 20.dp)
+                                .size(30.dp)
+                           //     .background(Color.Red)
+                            //  .align()
+                        )
+                    }
+
+                }
+         //   }
         },
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.primary
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     )
-
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -182,8 +273,14 @@ fun BottomBar(
 
 @Composable
 fun Content(
-    contentPadding: PaddingValues, state: PagerState
+    contentPadding: PaddingValues,
+    pagerState: PagerState,
+    searchLocation: String,
+    focusManager: FocusManager
 ) {
+
+    // Creer une instance d'interaction afin qu'elle n'interfere pas avec les autres natives (genre bouton)
+    val interactionSource = remember { MutableInteractionSource() }
 
     Column(
         verticalArrangement = Arrangement.Center,
@@ -194,10 +291,22 @@ fun Content(
             .padding(contentPadding)
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceContainer)
+            //rend toute la colonne cliquable afin de pouvoir quitter le focus du text field quand on clique ailleur sur l'ecran
+            .clickable(
+                enabled = true,
+                onClick = {
+                    // clear focus cree afin d'annuler le focus du textField quand on clique en dehors
+                    focusManager.clearFocus()
+                },
+                interactionSource = interactionSource,
+                // Permet de ne creer aucun effet visuel quand on clique sur la colonne
+                indication = null
+            )
 
     ) {
         HorizontalPager(
-            state = state, modifier = Modifier.fillMaxSize()
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
         ) { pageIndex ->
             Column(
                 verticalArrangement = Arrangement.Center,
@@ -206,6 +315,7 @@ fun Content(
 
             ) {
                 Text(text = WeatherDays.entries[pageIndex].title)
+                Text(text = searchLocation)
             }
         }
     }
