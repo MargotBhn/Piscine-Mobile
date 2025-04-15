@@ -1,5 +1,6 @@
 package com.example.weatherapp
 
+import android.R
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -48,6 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -143,71 +150,76 @@ fun TopBar(
 
     TopAppBar(
         title = {
-            Row(modifier = Modifier.fillMaxSize())
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxSize()
+                // .background(MaterialTheme.colorScheme.surfaceContainer)
+            )
             {
-//                Column(
-//                    modifier = Modifier.weight(0.8f)
-//                ) {
-                    TextField(
-                        value = enteredText,
-                        onValueChange = { data -> enteredText = data },
-                        label = { Text(text = "Location") },
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = "Search Location"
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            imeAction = ImeAction.Search
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onSearch = {
-                                searchLocation(enteredText)
-                                enteredText = ""
-                                focusManager.clearFocus()
-                            }
-                        ),
-
-
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.background)
-                            .weight(1f)
-                            //.fillMaxSize()
-
-                    )
-//                }
-//                Column(
-//                    modifier = Modifier.weight(0.2f)
-//                ) {
-                    IconButton(
-                        onClick = {
-                            searchLocation("Geolocation")
+                TextField(
+                    value = enteredText,
+                    onValueChange = { data -> enteredText = data },
+                    label = {
+                        Text(
+                            text = "Location",
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(100),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Search Location",
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Search
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            searchLocation(enteredText)
+                            enteredText = ""
                             focusManager.clearFocus()
-                                  },
-//                        modifier = Modifier
-//                            .fillMaxSize()
-//                            .padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
+                        }
+                    ),
+
+                    colors = TextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                        focusedContainerColor = MaterialTheme.colorScheme.background,
+                        focusedTextColor = MaterialTheme.colorScheme.primary,
+                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                )
+                IconButton(
+                    onClick = {
+                        searchLocation("Geolocation")
+                        focusManager.clearFocus()
+                    },
+
                     ) {
 
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Search Current Location",
-                            modifier = Modifier
-                              //  .fillMaxSize()
-                               // .padding(start = 20.dp)
-                                .size(30.dp)
-                           //     .background(Color.Red)
-                            //  .align()
-                        )
-                    }
-
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = "Search Current Location",
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier
+                            .size(30.dp)
+                    )
                 }
-         //   }
+
+            }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
+
         )
     )
 }
@@ -314,8 +326,14 @@ fun Content(
                 modifier = Modifier.fillMaxSize()
 
             ) {
-                Text(text = WeatherDays.entries[pageIndex].title)
-                Text(text = searchLocation)
+                Text(
+                    text = WeatherDays.entries[pageIndex].title,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = searchLocation,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
