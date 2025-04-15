@@ -45,7 +45,8 @@ class CalculatorViewModel : ViewModel() {
         // 2. The last remaining character is a number
         // This ensures we update the result after removing operators
         // and helps prevent "NaN" results from incomplete expressions
-        if (enteredValue.isEmpty() || enteredValue.last().toString() in numericList) {
+        if (enteredValue.isEmpty() || enteredValue.last().toString() in numericList
+        ) {
             resolveEquation()
         }
     }
@@ -65,24 +66,23 @@ class CalculatorViewModel : ViewModel() {
         }
 
         // If the last character is not an operation, simply append the new operation
-        if (enteredValue.last().toString() !in operationList){
+        if (enteredValue.last().toString() !in operationList) {
             enteredValue += input
             return
         }
         // Handle case when last character is a multiplication or division
         // Replace * with / or allow combination like *+
-        if (enteredValue.last().toString() in multDivList){
-            if (input in multDivList){
+        if (enteredValue.last().toString() in multDivList) {
+            if (input in multDivList) {
                 enteredValue = enteredValue.dropLast(1) + input
-            }
-            else
+            } else
                 enteredValue += input
             return
         }
         // Handle case when last character is a multiplication or division
         // Replace * with / or allow combination like *+
-        if (enteredValue.last().toString() in signList){
-            if (input in signList){
+        if (enteredValue.last().toString() in signList) {
+            if (input in signList) {
                 enteredValue = enteredValue.dropLast(1) + input
                 return
             }
@@ -159,8 +159,14 @@ class CalculatorViewModel : ViewModel() {
             // If the current number is not a float (doesn't contain a decimal point)
             if (!numberIsFloat(enteredValue)) {
                 // Only add zeros if the current number is not already zero
-                if (isNumberEqualZero(enteredValue) == false) {
-                    enteredValue += if (input == "00") "0" else input
+                if (isNumberEqualZero(enteredValue)) {
+                    println("add nb = 0")
+                    if (numberLength(enteredValue) == 0) {
+                        enteredValue += "0"
+                    }
+                } else {
+                    println("add nb != 0")
+                    enteredValue += input
                 }
 
             }
@@ -174,16 +180,12 @@ class CalculatorViewModel : ViewModel() {
             }
         }
         // Handle cases to avoid invalid formats like "2+02"
-        else if (!numberIsFloat(enteredValue))
-        {
+        else if (!numberIsFloat(enteredValue)) {
             // Replace the trailing zero with the new input to avoid leading zeros
-            if (enteredValue.isNotEmpty() && enteredValue.last() == '0')
-            {
+            if (enteredValue.isNotEmpty() && isNumberEqualZero(enteredValue) && enteredValue.last() == '0') {
                 enteredValue = enteredValue.dropLast(1) + input
-            }
-            else enteredValue += input
-        }
-        else
+            } else enteredValue += input
+        } else
             enteredValue += input
 
         resolveEquation()
@@ -203,7 +205,7 @@ class CalculatorViewModel : ViewModel() {
         return length
     }
 
-    //return if typed number is float or not
+    // Return if typed number is float or not
     private fun numberIsFloat(text: String): Boolean {
         for (i in text.length - 1 downTo 0) {
             val c = text[i]
@@ -216,17 +218,16 @@ class CalculatorViewModel : ViewModel() {
         return false
     }
 
+    // Return if last entered number == 0
     private fun isNumberEqualZero(text: String): Boolean {
-        var nbOfZero = 0
         for (i in text.length - 1 downTo 0) {
             val c = text[i]
             if (c.toString() !in numericList) {
                 break
             } else if (c != '0')
                 return false
-            nbOfZero++
         }
-        return nbOfZero != 0
+        return true
     }
 
     fun clearError() {

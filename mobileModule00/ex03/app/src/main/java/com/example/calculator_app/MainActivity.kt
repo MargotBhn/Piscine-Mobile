@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -190,7 +189,7 @@ fun CalculatorDisplay(
 
     // Calculate adaptive font sizes based on the smallest screen dimension
     val adaptiveFontSizeCalculation = (minOf(screenWidth, screenHeight) / 10).sp
-    val adaptiveFontSizeResult = (minOf(screenWidth, screenHeight) / 14).sp
+    val adaptiveFontSizeResult = (minOf(screenWidth, screenHeight) / 15).sp
 
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
@@ -257,7 +256,6 @@ fun CalculatorDisplay(
                     softWrap = false,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding (8.dp)
                         .horizontalScroll(state = horizontalScrollState)
                 )
             }
@@ -273,7 +271,6 @@ fun CalculatorDisplay(
             maxLines = 1,
             modifier = Modifier
                 .fillMaxWidth()
-               // .padding(8.dp)
         )
     }
 }
@@ -354,7 +351,6 @@ fun CalculatorButton(
             text = buttonName,
             fontSize = adaptiveFontSize,
             fontFamily = FontFamily.Monospace,
-        //    fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
 
         )
