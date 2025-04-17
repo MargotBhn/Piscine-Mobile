@@ -1,6 +1,5 @@
 package com.example.weatherapp
 
-import android.R
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -50,11 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -81,14 +75,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WeatherApp() {
 
+    // Track the currently selected tab index
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    // Initiate and track the current pagerState for scrolling
     val pagerState = rememberPagerState(initialPage = selectedTabIndex) { WeatherDays.entries.size }
 
+    // Store the user's search location input or Geolocation
     var searchLocation by rememberSaveable { mutableStateOf("") }
 
     val focusManager = LocalFocusManager.current
-
 
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp
@@ -97,7 +93,6 @@ fun WeatherApp() {
 
     // Calculate adaptive font sizes based on the smallest screen dimension
     val adaptiveFontSize = (minOf(screenWidth, screenHeight) / 25).sp
-
 
     // This effect animates to the selected tab when a button is clicked
     LaunchedEffect(selectedTabIndex) {
@@ -112,10 +107,7 @@ fun WeatherApp() {
         selectedTabIndex = pagerState.targetPage
     }
 
-
-
     Scaffold(
-        //   containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             TopBar(
                 searchLocation = { data -> searchLocation = data },
@@ -154,7 +146,6 @@ fun TopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxSize()
-                // .background(MaterialTheme.colorScheme.surfaceContainer)
             )
             {
                 TextField(
@@ -232,8 +223,6 @@ fun BottomBar(
     tabClicked: (Int) -> Unit,
     adaptiveFontSize: TextUnit
 ) {
-
-
     BottomAppBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) {
@@ -253,12 +242,8 @@ fun BottomBar(
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 5.dp, end = 5.dp)
-
-
                 ) {
                     Column(
-
-
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
@@ -267,18 +252,15 @@ fun BottomBar(
                             fontSize = adaptiveFontSize,
                             fontWeight = FontWeight.Normal,
                             color = MaterialTheme.colorScheme.primary
-
                         )
                         Icon(
-                            imageVector = if (index == selectedTabIndex) dayTab.iconSelected else dayTab.iconUnselectec,
+                            imageVector = if (index == selectedTabIndex) dayTab.iconSelected else dayTab.iconUnselected,
                             contentDescription = dayTab.title,
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
-
             }
-
         }
     }
 }
@@ -291,7 +273,7 @@ fun Content(
     focusManager: FocusManager
 ) {
 
-    // Creer une instance d'interaction afin qu'elle n'interfere pas avec les autres natives (genre bouton)
+    // Create an interaction source instance to prevent interference with other native components (like buttons)
     val interactionSource = remember { MutableInteractionSource() }
 
     Column(
@@ -303,15 +285,15 @@ fun Content(
             .padding(contentPadding)
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            //rend toute la colonne cliquable afin de pouvoir quitter le focus du text field quand on clique ailleur sur l'ecran
+                // Makes the entire column clickable to allow exiting focus from the text field when clicking elsewhere on the screen
             .clickable(
                 enabled = true,
                 onClick = {
-                    // clear focus cree afin d'annuler le focus du textField quand on clique en dehors
+                    // Clear focus from any currently focused component (keyboard)
                     focusManager.clearFocus()
                 },
                 interactionSource = interactionSource,
-                // Permet de ne creer aucun effet visuel quand on clique sur la colonne
+                // Prevents any visual feedback effect when clicking on the column
                 indication = null
             )
 
