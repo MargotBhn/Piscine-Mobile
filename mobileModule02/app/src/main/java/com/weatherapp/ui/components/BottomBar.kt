@@ -1,4 +1,4 @@
-package com.example.weatherapp.ui.components
+package com.weatherapp.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,31 +19,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.example.weatherapp.data.model.WeatherDays
-import com.example.weatherapp.viewModel.WeatherAppViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.weatherapp.data.model.weatherTabEnum
+import com.weatherapp.viewModels.WeatherViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomBar(
-    tabClicked: (Int) -> Unit,
     adaptiveFontSize: TextUnit,
-    viewModel: WeatherAppViewModel = viewModel()
+    viewModel: WeatherViewModel = viewModel()
 ) {
     BottomAppBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
+    ) {
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
             modifier = Modifier.fillMaxWidth()
         ) {
-            WeatherDays.entries.forEachIndexed { index, dayTab ->
+            weatherTabEnum.entries.forEachIndexed { index, dayTab ->
                 Button(
                     onClick = {
-                        tabClicked(index)
+                        viewModel.selectedIndex = index
                     },
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (index != weatherAppViewModel.selectedTabIndex) MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = if (index != viewModel.selectedIndex) MaterialTheme.colorScheme.surfaceContainer
                         else MaterialTheme.colorScheme.background
                     ),
                     modifier = Modifier
@@ -66,7 +66,7 @@ fun BottomBar(
 
                         )
                         Icon(
-                            imageVector = if (index == weatherAppViewModel.selectedTabIndex) dayTab.iconSelected else dayTab.iconUnselectec,
+                            imageVector = if (index == viewModel.selectedIndex) dayTab.iconSelected else dayTab.iconUnselectec,
                             contentDescription = dayTab.title,
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -78,6 +78,3 @@ fun BottomBar(
         }
     }
 }
-
-
-

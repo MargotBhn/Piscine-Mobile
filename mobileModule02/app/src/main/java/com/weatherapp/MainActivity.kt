@@ -1,55 +1,71 @@
-package com.example.weatherapp
+package com.weatherapp
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import com.example.weatherapp.ui.components.BottomBar
-import com.example.weatherapp.ui.components.Content
-import com.example.weatherapp.ui.components.TopBar
-import com.example.weatherapp.ui.theme.WeatherAppTheme
-import com.example.weatherapp.viewModel.WeatherAppViewModel
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.weatherapp.data.model.weatherTabEnum
+import com.weatherapp.ui.components.BottomBar
+import com.weatherapp.ui.components.Content
+import com.weatherapp.ui.components.TopBar
+import com.weatherapp.ui.theme.WeatherAppTheme
+import com.weatherapp.viewModels.WeatherViewModel
 
 
 class MainActivity : ComponentActivity() {
 
-    var locationGranted = mutableStateOf(false)
 
-    val locationRequest = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        locationGranted.value = granted
-        if (granted) {
-            Log.d("weather", "Granted")
-        } else
-            Log.d("weather", "Not Granted")
-    }
-
+    private var isGranted by mutableStateOf(false)
 
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        isGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val locationRequest = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            isGranted = granted
+            if (granted) {
+                Log.d("weather", "Granted")
+            } else
+                Log.d("weather", "Not Granted")
+        }
+
         setContent {
             WeatherAppTheme {
-
                 WeatherApp(
-                    requestLocationPermission = { locationRequest.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                    locationGranted = locationGranted
+                    requestLocationPermission = {
+                        locationRequest.launch(
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                    },
+                    isGranted
                 )
             }
 
@@ -60,14 +76,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WeatherApp(
     requestLocationPermission: () -> Unit,
-    locationGranted : State<Boolean>,
-    viewModel: WeatherAppViewModel
+    locationGranted : Boolean,
+     viewModel: WeatherViewModel = viewModel()
 ) {
 
-//    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-//    var searchLocation by rememberSaveable { mutableStateOf("") }
 
-    val pagerState = rememberPagerState(initialPage = weatherviewAppModel.selectedTabIndex) { WeatherDays.entries.size }
+    viewModel.locationGranted = locationGranted
+
+    val pagerState =
+        rememberPagerState(initialPage = viewModel.selectedIndex) { weatherTabEnum.entries.size }
 
     val focusManager = LocalFocusManager.current
 
@@ -78,8 +95,8 @@ fun WeatherApp(
 
 
     // This effect animates to the selected tab when a button is clicked
-    LaunchedEffect(weatherviewAppModel.selectedTabIndex) {
-        pagerState.animateScrollToPage(weatherviewAppModel.selectedTabIndex)
+    LaunchedEffect(viewModel.selectedIndex) {
+        pagerState.animateScrollToPage(viewModel.selectedIndex)
     }
 
     // This effect updates the selected tab index when the page changes due to swipe
@@ -87,7 +104,7 @@ fun WeatherApp(
         // targetPage represents the page that the user intends to go to
         // - During animation, currentPage might change several times (causing flicker)
         // - targetPage only changes when the final destination is determined
-        weatherviewAppModel.selectedTabIndex = pagerState.targetPage
+        viewModel.selectedIndex = pagerState.targetPage
     }
 
 
@@ -95,33 +112,27 @@ fun WeatherApp(
     Scaffold(
         topBar = {
             TopBar(
-                searchLocation = { data -> searchLocation = data },
                 focusManager = focusManager,
-                requestLocationPermission = requestLocationPermission,
-                locationGranted = locationGranted
+                requestLocationPermission = requestLocationPermission
             )
         }, bottomBar = {
             BottomBar(
-                tabClicked = { newIndex ->
-                    weatherviewAppModel.selectedTabIndex = newIndex
-                },
                 adaptiveFontSize
             )
         }) { contentPadding ->
         Content(
             contentPadding = contentPadding,
             pagerState = pagerState,
-            searchLocation = searchLocation,
             focusManager = focusManager
         )
     }
 }
 
 
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    WeatherAppMaisonTheme {
-//        WeatherApp()
-//    }
-//}
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    WeatherAppTheme {
+
+    }
+}

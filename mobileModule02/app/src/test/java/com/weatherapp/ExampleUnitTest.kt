@@ -1,4 +1,4 @@
-package com.example.weatherapp
+package com.weatherapp
 
 import org.junit.Test
 

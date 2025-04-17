@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.weatherapp"
+    namespace = "com.weatherapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.weatherapp"
+        applicationId = "com.weatherapp"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
@@ -58,6 +58,5 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation(libs.androidx.material.icons.extended)
     implementation (libs.androidx.lifecycle.viewmodel.ktx)
-    implementation (libs.androidx.runtime)
-    implementation (libs.ui)
+    implementation (libs.androidx.lifecycle.viewmodel.compose)
 }

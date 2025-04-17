@@ -1,4 +1,4 @@
-package com.example.weatherapp.ui.screens
+package com.weatherapp.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

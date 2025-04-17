@@ -1,4 +1,4 @@
-package com.example.weatherapp.ui.components
+package com.weatherapp.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,17 +16,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
-import com.example.weatherapp.data.model.WeatherDays
-import com.example.weatherapp.ui.screens.CurrentlyScreen
-import com.example.weatherapp.ui.screens.TodayScreen
-import com.example.weatherapp.ui.screens.WeeklyScreen
+import com.weatherapp.data.model.weatherTabEnum
+import com.weatherapp.ui.screens.CurrentlyScreen
+import com.weatherapp.ui.screens.TodayScreen
+import com.weatherapp.ui.screens.WeeklyScreen
+import com.weatherapp.viewModels.WeatherViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun Content(
     contentPadding: PaddingValues,
     pagerState: PagerState,
-    searchLocation: String,
-    focusManager: FocusManager
+    focusManager: FocusManager,
+    viewModel: WeatherViewModel = viewModel()
 ) {
 
     // Create an interaction source instance to prevent interference with other native components (like buttons)
@@ -59,9 +61,9 @@ fun Content(
             modifier = Modifier.fillMaxSize()
         ) { pageIndex ->
             when(pageIndex){
-                0 -> CurrentlyScreen(WeatherDays.entries[pageIndex].title, searchLocation)
-                1 -> TodayScreen(WeatherDays.entries[pageIndex].title, searchLocation)
-                2 -> WeeklyScreen(WeatherDays.entries[pageIndex].title, searchLocation)
+                0 -> CurrentlyScreen(weatherTabEnum.entries[pageIndex].title, viewModel.searchLocation)
+                1 -> TodayScreen(weatherTabEnum.entries[pageIndex].title, viewModel.searchLocation)
+                2 -> WeeklyScreen(weatherTabEnum.entries[pageIndex].title, viewModel.searchLocation)
 
             }
         }

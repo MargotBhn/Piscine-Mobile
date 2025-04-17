@@ -1,6 +1,5 @@
-package com.example.weatherapp.ui.components
+package com.weatherapp.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -20,8 +19,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,22 +29,18 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.weatherapp.viewModels.WeatherViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBar(
-    searchLocation: (String) -> Unit,
     focusManager: FocusManager,
-    requestLocationPermission : () -> Unit,
-    locationGranted : State<Boolean>
+    requestLocationPermission: () -> Unit,
+    viewModel: WeatherViewModel = viewModel()
 ) {
     var enteredText by rememberSaveable { mutableStateOf("") }
 
-    var granted by rememberSaveable { mutableStateOf(locationGranted.value) }
-
-    LaunchedEffect(locationGranted.value) {
-        granted = locationGranted.value
-    }
 
     TopAppBar(
         title = {
@@ -80,7 +73,7 @@ fun TopBar(
                     ),
                     keyboardActions = KeyboardActions(
                         onSearch = {
-                            searchLocation(enteredText)
+                            viewModel.searchLocation = enteredText
                             enteredText = ""
                             focusManager.clearFocus()
                         }
@@ -100,10 +93,18 @@ fun TopBar(
                 )
                 IconButton(
                     onClick = {
-                        askPermission(
-                            requestLocationPermission = requestLocationPermission,
-                            locationGranted = locationGranted)
-                        searchLocation("Geolocation")
+                        if (viewModel.locationGranted)
+                            viewModel.searchLocation = ("Geolocation")
+                        else{
+                            viewModel.askPermission(
+                                requestLocationPermission = requestLocationPermission,
+                            )
+                            if (viewModel.locationGranted)
+                                viewModel.searchLocation = ("Geolocation")
+                            else
+                                viewModel.searchLocation = ("error")
+
+                        }
                         focusManager.clearFocus()
                     },
 
@@ -127,12 +128,3 @@ fun TopBar(
     )
 }
 
-fun askPermission(
-    requestLocationPermission : () -> Unit,
-    locationGranted: State<Boolean>
-){
-    Log.d("weather","location granted ? ${locationGranted.value}")
-    if (locationGranted.value == false) {
-        requestLocationPermission()
-    }
-}
