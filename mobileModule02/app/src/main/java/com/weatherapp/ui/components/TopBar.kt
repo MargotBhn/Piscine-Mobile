@@ -37,7 +37,7 @@ import com.weatherapp.viewModels.WeatherViewModel
 fun TopBar(
     focusManager: FocusManager,
     requestLocationPermission: () -> Unit,
-    viewModel: WeatherViewModel = viewModel()
+    viewModel: WeatherViewModel
 ) {
     var enteredText by rememberSaveable { mutableStateOf("") }
 

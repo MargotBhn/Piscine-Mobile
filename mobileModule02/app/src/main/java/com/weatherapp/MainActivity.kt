@@ -12,7 +12,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatherapp.data.model.weatherTabEnum
 import com.weatherapp.ui.components.BottomBar
@@ -76,15 +75,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WeatherApp(
     requestLocationPermission: () -> Unit,
-    locationGranted : Boolean,
-     viewModel: WeatherViewModel = viewModel()
+    locationGranted : Boolean
 ) {
+    val viewModel : WeatherViewModel = viewModel()
 
+    val selectedIndex by viewModel.selectedIndex.collectAsState()
 
     viewModel.locationGranted = locationGranted
 
     val pagerState =
-        rememberPagerState(initialPage = viewModel.selectedIndex) { weatherTabEnum.entries.size }
+        rememberPagerState(initialPage = selectedIndex) { weatherTabEnum.entries.size }
 
     val focusManager = LocalFocusManager.current
 
@@ -96,7 +96,7 @@ fun WeatherApp(
 
     // This effect animates to the selected tab when a button is clicked
     LaunchedEffect(viewModel.selectedIndex) {
-        pagerState.animateScrollToPage(viewModel.selectedIndex)
+        pagerState.animateScrollToPage(selectedIndex)
     }
 
     // This effect updates the selected tab index when the page changes due to swipe
@@ -104,7 +104,7 @@ fun WeatherApp(
         // targetPage represents the page that the user intends to go to
         // - During animation, currentPage might change several times (causing flicker)
         // - targetPage only changes when the final destination is determined
-        viewModel.selectedIndex = pagerState.targetPage
+        viewModel.setSelectedIndex(pagerState.targetPage)
     }
 
 
@@ -113,17 +113,20 @@ fun WeatherApp(
         topBar = {
             TopBar(
                 focusManager = focusManager,
-                requestLocationPermission = requestLocationPermission
+                requestLocationPermission = requestLocationPermission,
+                viewModel = viewModel
             )
         }, bottomBar = {
             BottomBar(
-                adaptiveFontSize
+                adaptiveFontSize,
+                viewModel = viewModel
             )
         }) { contentPadding ->
         Content(
             contentPadding = contentPadding,
             pagerState = pagerState,
-            focusManager = focusManager
+            focusManager = focusManager,
+            viewModel = viewModel
         )
     }
 }

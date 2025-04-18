@@ -14,6 +14,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -27,8 +29,10 @@ import com.weatherapp.viewModels.WeatherViewModel
 @Composable
 fun BottomBar(
     adaptiveFontSize: TextUnit,
-    viewModel: WeatherViewModel = viewModel()
+    viewModel: WeatherViewModel
 ) {
+
+    val selectedIndex by viewModel.selectedIndex.collectAsState()
     BottomAppBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
@@ -39,11 +43,11 @@ fun BottomBar(
             weatherTabEnum.entries.forEachIndexed { index, dayTab ->
                 Button(
                     onClick = {
-                        viewModel.selectedIndex = index
+                        viewModel.setSelectedIndex(index)
                     },
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (index != viewModel.selectedIndex) MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = if (index != selectedIndex) MaterialTheme.colorScheme.surfaceContainer
                         else MaterialTheme.colorScheme.background
                     ),
                     modifier = Modifier
@@ -66,7 +70,7 @@ fun BottomBar(
 
                         )
                         Icon(
-                            imageVector = if (index == viewModel.selectedIndex) dayTab.iconSelected else dayTab.iconUnselectec,
+                            imageVector = if (index == selectedIndex) dayTab.iconSelected else dayTab.iconUnselectec,
                             contentDescription = dayTab.title,
                             tint = MaterialTheme.colorScheme.primary
                         )

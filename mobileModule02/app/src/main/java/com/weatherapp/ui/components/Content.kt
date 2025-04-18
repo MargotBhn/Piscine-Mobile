@@ -28,7 +28,7 @@ fun Content(
     contentPadding: PaddingValues,
     pagerState: PagerState,
     focusManager: FocusManager,
-    viewModel: WeatherViewModel = viewModel()
+    viewModel: WeatherViewModel
 ) {
 
     // Create an interaction source instance to prevent interference with other native components (like buttons)
