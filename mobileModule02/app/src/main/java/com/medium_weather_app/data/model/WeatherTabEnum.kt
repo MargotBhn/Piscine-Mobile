@@ -9,7 +9,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 
-enum class weatherTabEnum (
+enum class WeatherTabEnum (
     val title : String,
     val iconSelected : ImageVector,
     val iconUnselectec : ImageVector

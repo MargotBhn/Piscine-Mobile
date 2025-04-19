@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.weatherapp"
+        applicationId = "com.medium_weather_app"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
@@ -58,4 +58,5 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation(libs.androidx.material.icons.extended)
     implementation (libs.androidx.lifecycle.viewmodel.compose)
+    implementation (libs.play.services.location)
 }

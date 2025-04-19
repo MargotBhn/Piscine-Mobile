@@ -1,4 +1,4 @@
-package com.weatherapp.ui.components
+package com.medium_weather_app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,9 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.weatherapp.data.model.weatherTabEnum
-import com.weatherapp.viewModels.WeatherViewModel
+import com.weatherapp.data.model.WeatherTabEnum
+import com.medium_weather_app.viewModels.WeatherViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +39,7 @@ fun BottomBar(
             horizontalArrangement = Arrangement.SpaceAround,
             modifier = Modifier.fillMaxWidth()
         ) {
-            weatherTabEnum.entries.forEachIndexed { index, dayTab ->
+            WeatherTabEnum.entries.forEachIndexed { index, dayTab ->
                 Button(
                     onClick = {
                         viewModel.setSelectedIndex(index)

@@ -1,13 +1,9 @@
-package com.weatherapp
+package com.medium_weather_app
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -18,16 +14,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.weatherapp.data.model.weatherTabEnum
-import com.weatherapp.ui.components.BottomBar
-import com.weatherapp.ui.components.Content
-import com.weatherapp.ui.components.TopBar
-import com.weatherapp.ui.theme.WeatherAppTheme
-import com.weatherapp.viewModels.WeatherViewModel
+import com.medium_weather_app.ui.components.BottomBar
+import com.medium_weather_app.ui.components.Content
+import com.medium_weather_app.ui.components.TopBar
+import com.medium_weather_app.ui.theme.WeatherAppTheme
+import com.medium_weather_app.viewModels.WeatherViewModel
+import com.weatherapp.data.model.WeatherTabEnum
 
 
 class MainActivity : ComponentActivity() {
@@ -36,55 +30,27 @@ class MainActivity : ComponentActivity() {
     private var isGranted by mutableStateOf(false)
 
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        isGranted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        val locationRequest = registerForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { granted ->
-            isGranted = granted
-            if (granted) {
-                Log.d("weather", "Granted")
-            } else
-                Log.d("weather", "Not Granted")
-        }
-
         setContent {
             WeatherAppTheme {
-                WeatherApp(
-                    requestLocationPermission = {
-                        locationRequest.launch(
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    },
-                    isGranted
-                )
+                WeatherApp()
             }
-
         }
     }
 }
 
 @Composable
-fun WeatherApp(
-    requestLocationPermission: () -> Unit,
-    locationGranted : Boolean
-) {
-    val viewModel : WeatherViewModel = viewModel()
+fun WeatherApp() {
+    val viewModel: WeatherViewModel = viewModel()
 
     val selectedIndex by viewModel.selectedIndex.collectAsState()
 
-    viewModel.locationGranted = locationGranted
+    //viewModel.setLocationPermissionGranted(locationGranted)
 
     val pagerState =
-        rememberPagerState(initialPage = selectedIndex) { weatherTabEnum.entries.size }
+        rememberPagerState(initialPage = selectedIndex) { WeatherTabEnum.entries.size }
 
     val focusManager = LocalFocusManager.current
 
@@ -95,7 +61,7 @@ fun WeatherApp(
 
 
     // This effect animates to the selected tab when a button is clicked
-    LaunchedEffect(viewModel.selectedIndex) {
+    LaunchedEffect(selectedIndex) {
         pagerState.animateScrollToPage(selectedIndex)
     }
 
@@ -107,13 +73,11 @@ fun WeatherApp(
         viewModel.setSelectedIndex(pagerState.targetPage)
     }
 
-
-
     Scaffold(
         topBar = {
             TopBar(
                 focusManager = focusManager,
-                requestLocationPermission = requestLocationPermission,
+                //  requestLocationPermission = requestLocationPermission,
                 viewModel = viewModel
             )
         }, bottomBar = {
@@ -131,11 +95,3 @@ fun WeatherApp(
     }
 }
 
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    WeatherAppTheme {
-
-    }
-}

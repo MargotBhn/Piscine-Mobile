@@ -1,4 +1,4 @@
-package com.weatherapp.ui.theme
+package com.medium_weather_app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
