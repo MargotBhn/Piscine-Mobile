@@ -121,11 +121,9 @@ fun TopBar(
 
                 IconButton(
                     onClick = {
-                        // Remove focus from TextField if exist
                         focusManager.clearFocus()
 
                         viewModel.startLoading()
-                        println("Click")
                         viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString())
 
                         // Check if location Permission already granted
@@ -165,6 +163,10 @@ fun TopBar(
         )
     )
 }
+
+
+
+
 
 
 

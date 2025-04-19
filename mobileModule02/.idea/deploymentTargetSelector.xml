@@ -7,7 +7,7 @@
       </SelectionState>
       <SelectionState runConfigName="medium_weather_app.app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-04-19T10:45:11.446258900Z">
+        <DropdownSelection timestamp="2025-04-19T11:06:37.747166700Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=RFCWB0RWMCV" />

@@ -2,7 +2,9 @@ package com.medium_weather_app.utils
 
 import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.annotation.RequiresPermission
+import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -15,7 +17,12 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
     private val _fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
     private val _cancellationToken = CancellationTokenSource()
 
-
+    fun hasLocationPermission(context: Context): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+    }
 
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
@@ -23,6 +30,13 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
         context: Context,
         viewModel: WeatherViewModel
     ) {
+        if (!hasLocationPermission(context)) {
+            println("Permission de localisation non accordée")
+            viewModel.finishLoading()
+            return
+        }
+
+
         _fusedLocationClient.getCurrentLocation(
             Priority.PRIORITY_HIGH_ACCURACY, _cancellationToken.token
         ).addOnSuccessListener { location ->
