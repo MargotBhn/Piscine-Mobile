@@ -17,10 +17,12 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
     private val _fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
     private val _cancellationToken = CancellationTokenSource()
 
-    fun hasLocationPermission(context: Context): Boolean {
+    fun hasLocationPermission(context: Context, permissionString: String): Boolean {
+        val permission = if(permissionString == "FINE") Manifest.permission.ACCESS_FINE_LOCATION
+        else Manifest.permission.ACCESS_COARSE_LOCATION
         return ContextCompat.checkSelfPermission(
             context,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            permission
         ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -30,7 +32,7 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
         context: Context,
         viewModel: WeatherViewModel
     ) {
-        if (!hasLocationPermission(context)) {
+        if (!hasLocationPermission(context, "FINE")) {
             println("Permission de localisation non accordée")
             viewModel.finishLoading()
             return

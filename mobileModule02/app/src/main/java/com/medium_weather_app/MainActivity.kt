@@ -1,9 +1,13 @@
 package com.medium_weather_app
 
+import android.Manifest
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -13,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -20,6 +25,7 @@ import com.medium_weather_app.ui.components.BottomBar
 import com.medium_weather_app.ui.components.Content
 import com.medium_weather_app.ui.components.TopBar
 import com.medium_weather_app.ui.theme.WeatherAppTheme
+import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
 import com.weatherapp.data.model.WeatherTabEnum
 
@@ -41,13 +47,49 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+fun checkLocationPermission(context: Context, viewModel: WeatherViewModel) : Boolean{
+    val locationUtils = LocationUtils(context, viewModel)
+    var hasFineLocation = locationUtils.hasLocationPermission(context, "FINE")
+    var hasCoarseLocation = locationUtils.hasLocationPermission(context, "COARSE")
+
+    viewModel.setHasFineLocationPermission(hasFineLocation)
+    viewModel.setHasCoarseLocationPermission(hasCoarseLocation)
+
+    println("Fine = $hasFineLocation Coarse = $hasCoarseLocation")
+    if (hasFineLocation || hasCoarseLocation)
+        return true
+    return false
+}
+
+@Composable
+fun RequestLocationPermission(viewModel: WeatherViewModel){
+    val context = LocalContext.current
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+            onResult = { isGranted ->
+//                viewModel.onPermissionResult(isGranted)
+                checkLocationPermission(context, viewModel)
+            })
+
+    // because of the launch uni
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+}
+
 @Composable
 fun WeatherApp() {
+    val context = LocalContext.current
+
     val viewModel: WeatherViewModel = viewModel()
 
     val selectedIndex by viewModel.selectedIndex.collectAsState()
 
-    //viewModel.setLocationPermissionGranted(locationGranted)
+    if (!checkLocationPermission(context, viewModel))
+        RequestLocationPermission(viewModel)
+
 
     val pagerState =
         rememberPagerState(initialPage = selectedIndex) { WeatherTabEnum.entries.size }

@@ -14,6 +14,7 @@ class WeatherViewModel : ViewModel() {
         LOCATION_BUTTON
     }
 
+
     // -------------------------------------
     // State declarations (private mutable / public read-only)
     // -------------------------------------
@@ -37,7 +38,11 @@ class WeatherViewModel : ViewModel() {
     private val _locationCoordinates = MutableStateFlow<LocationCoordinates?>(null)
     val locationCoordinates = _locationCoordinates.asStateFlow()
 
+    private val _hasCoarseLocationPermission = MutableStateFlow(false)
+    val hasCoarseLocationPermission = _hasCoarseLocationPermission.asStateFlow()
 
+    private val _hasFineLocationPermission = MutableStateFlow(false)
+    val hasFineLocationPermission = _hasFineLocationPermission.asStateFlow()
 
     // -------------------------------------
     //              SETTERS
@@ -67,6 +72,13 @@ class WeatherViewModel : ViewModel() {
         _locationCoordinates.value = coordinates
         println("Coordinates = $coordinates")
         _isLoading.value = false
+    }
+
+    fun setHasFineLocationPermission (bool : Boolean){
+        _hasFineLocationPermission.value = bool
+    }
+    fun setHasCoarseLocationPermission (bool : Boolean){
+        _hasCoarseLocationPermission.value = bool
     }
 
     // -------------------------------------
