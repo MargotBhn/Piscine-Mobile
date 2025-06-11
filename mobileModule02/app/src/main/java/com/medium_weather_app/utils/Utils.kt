@@ -1,39 +1,106 @@
 package com.medium_weather_app.utils
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresPermission
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.medium_weather_app.data.model.LocationCoordinates
 import com.medium_weather_app.viewModels.WeatherViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 
 
 class LocationUtils(context: Context, viewModel: WeatherViewModel) {
 
-    private val _fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-    private val _cancellationToken = CancellationTokenSource()
+    @Composable
+    fun checkLocationPermission(context: Context, viewModel: WeatherViewModel): Boolean {
 
-    fun hasLocationPermission(context: Context, permissionString: String): Boolean {
-        val permission = if(permissionString == "FINE") Manifest.permission.ACCESS_FINE_LOCATION
-        else Manifest.permission.ACCESS_COARSE_LOCATION
-        return ContextCompat.checkSelfPermission(
-            context,
-            permission
-        ) == PackageManager.PERMISSION_GRANTED
+        if (hasLocationPermission(context))
+            return true
+
+        // Check if we should display rationale to user for permission request
+        showRational(context, viewModel)
+
+        RequestLocationPermission(viewModel)
+        return hasLocationPermission(context)
+    }
+
+    fun hasLocationPermission(context: Context): Boolean {
+        return (
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED ||
+                        (ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED)
+                )
+    }
+
+    @Composable
+    fun RequestLocationPermission(viewModel: WeatherViewModel) {
+        var countPermissionRequest by remember { mutableIntStateOf(0) }
+
+        val permissionLauncher =
+            rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+                onResult = { isGranted ->
+                    if (countPermissionRequest <= 2)
+                        countPermissionRequest++
+                })
+
+        // Launch permission request when counter changes (max 2 attempts per Android rules)
+        LaunchedEffect(countPermissionRequest) {
+            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    fun showRational(context: Context, viewModel: WeatherViewModel) {
+        val activity = context as Activity
+        var showExplanation =
+            shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+        if (showExplanation) {
+            viewModel.setRationalMessage("\"We need your location to show weather forecasts for your area.\n" +
+                    "\n" +
+                    "Note: When using Android Studio emulator, fine location permission is required for the app to function properly.\"")
+            viewModel.setShowRationalMessage(true)
+        }
+        println("Show explanation = $showExplanation")
     }
 
 
-    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    ///////////////////////////////////////////////////////////////////////////
+
+    private val _fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+    private val _cancellationToken = CancellationTokenSource()
+
+
+//    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    @SuppressLint("MissingPermission")
     fun getGpsCoordinates(
         context: Context,
         viewModel: WeatherViewModel
     ) {
-        if (!hasLocationPermission(context, "FINE")) {
-            println("Permission de localisation non accordée")
+        if (!hasLocationPermission(context)) {
+            Log.d("loading", "Permission de localisation non accordée")
             viewModel.finishLoading()
             return
         }
@@ -43,18 +110,18 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
             Priority.PRIORITY_HIGH_ACCURACY, _cancellationToken.token
         ).addOnSuccessListener { location ->
             if (location != null) {
-                println("utils location = $location")
+                Log.d("loading", "utils location = $location")
                 val locationCoordinates = LocationCoordinates(location.latitude, location.longitude)
                 viewModel.setLocationCoordinates(locationCoordinates)
                 viewModel.printRequesting()
                 viewModel.finishLoading()
 
             } else {
-                println("Impossible d'obtenir la position actuelle")
+                Log.d("loading", "Impossible d'obtenir la position actuelle")
                 viewModel.finishLoading()
             }
         }.addOnFailureListener { e ->
-            println("Erreur: ${e.message}")
+            Log.d("loading","Erreur: ${e.message}")
             viewModel.finishLoading()
         }
 

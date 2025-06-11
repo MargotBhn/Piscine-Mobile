@@ -23,6 +23,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,23 +44,23 @@ import com.medium_weather_app.viewModels.WeatherViewModel
 @Composable
 fun TopBar(
     focusManager: FocusManager,
-    viewModel: WeatherViewModel
+    viewModel: WeatherViewModel,
+    locationUtils: LocationUtils
 ) {
     var enteredText by rememberSaveable { mutableStateOf("") }
+    val getLocation by rememberSaveable { mutableStateOf(false) }
+//    val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
 
-    val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
 
-    val context = LocalContext.current
+//    val locationUtils = LocationUtils(context, viewModel)
 
-    val locationUtils = LocationUtils(context, viewModel)
-
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
-            onResult = { isGranted ->
-                viewModel.onPermissionResult(isGranted)
-                locationUtils.getGpsCoordinates(context, viewModel)
-            })
+//    val permissionLauncher =
+//        rememberLauncherForActivityResult(
+//            contract = ActivityResultContracts.RequestPermission(),
+//            onResult = { isGranted ->
+//                viewModel.onPermissionResult(isGranted)
+//                locationUtils.getGpsCoordinates(context, viewModel)
+//            })
 
 
     TopAppBar(
@@ -126,22 +127,23 @@ fun TopBar(
                         viewModel.startLoading()
                         viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString())
 
-                        // Check if location Permission already granted
-                        if (!locationPermissionGranted.value) {
-                            viewModel.setLocationPermissionGranted(
-                                ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.ACCESS_FINE_LOCATION
-                                ) == PackageManager.PERMISSION_GRANTED
-                            )
-                        }
 
-                        // If not granted, request permission
-                        if (!locationPermissionGranted.value) {
-                            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                        } else {
-                            locationUtils.getGpsCoordinates(context, viewModel)
-                        }
+                        // Check if location Permission already granted
+//                        if (!locationPermissionGranted.value) {
+//                            viewModel.setLocationPermissionGranted(
+//                                ContextCompat.checkSelfPermission(
+//                                    context,
+//                                    Manifest.permission.ACCESS_FINE_LOCATION
+//                                ) == PackageManager.PERMISSION_GRANTED
+//                            )
+//                        }
+//
+//                        // If not granted, request permission
+//                        if (!locationPermissionGranted.value) {
+//                            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+//                        } else {
+//                            locationUtils.getGpsCoordinates(context, viewModel)
+//                        }
                     },
 
                     ) {

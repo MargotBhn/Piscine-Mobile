@@ -1,5 +1,6 @@
 package com.medium_weather_app.viewModels
 
+import androidx.compose.runtime.MutableIntState
 import androidx.lifecycle.ViewModel
 import com.medium_weather_app.data.model.LocationCoordinates
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,21 +29,22 @@ class WeatherViewModel : ViewModel() {
     private val _locationPermissionGranted = MutableStateFlow(false)
     val locationPermissionGranted = _locationPermissionGranted.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(true)
     val isLoading = _isLoading.asStateFlow()
 
-    private val _lastSearchMethod = MutableStateFlow(SearchMethod.TEXT_INPUT.toString())
+    private val _lastSearchMethod = MutableStateFlow(SearchMethod.LOCATION_BUTTON.toString())
     val lastSearchMethod = _lastSearchMethod.asStateFlow()
 
-    //Initialize locationCoordinate to null
     private val _locationCoordinates = MutableStateFlow<LocationCoordinates?>(null)
     val locationCoordinates = _locationCoordinates.asStateFlow()
 
-    private val _hasCoarseLocationPermission = MutableStateFlow(false)
-    val hasCoarseLocationPermission = _hasCoarseLocationPermission.asStateFlow()
+    private val _rationalMessage = MutableStateFlow("")
+    val rationalMessage = _rationalMessage.asStateFlow()
 
-    private val _hasFineLocationPermission = MutableStateFlow(false)
-    val hasFineLocationPermission = _hasFineLocationPermission.asStateFlow()
+    private val _showRationalMessage = MutableStateFlow(false)
+    val showRationalMessage = _showRationalMessage.asStateFlow()
+
+
 
     // -------------------------------------
     //              SETTERS
@@ -74,11 +76,12 @@ class WeatherViewModel : ViewModel() {
         _isLoading.value = false
     }
 
-    fun setHasFineLocationPermission (bool : Boolean){
-        _hasFineLocationPermission.value = bool
+    fun setRationalMessage(message : String){
+        _rationalMessage.value = message
     }
-    fun setHasCoarseLocationPermission (bool : Boolean){
-        _hasCoarseLocationPermission.value = bool
+
+    fun setShowRationalMessage(bool : Boolean){
+        _showRationalMessage.value = bool
     }
 
     // -------------------------------------
@@ -108,6 +111,7 @@ class WeatherViewModel : ViewModel() {
 
     fun finishLoading() {
         setIsLoading(false)
+        _isLoading.value = false
     }
 
     // -------------------------------------
