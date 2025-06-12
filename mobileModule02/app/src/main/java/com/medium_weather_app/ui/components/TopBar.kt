@@ -1,9 +1,6 @@
 package com.medium_weather_app.ui.components
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -23,8 +20,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,10 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
 
@@ -126,24 +119,8 @@ fun TopBar(
 
                         viewModel.startLoading()
                         viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString())
-
-
-                        // Check if location Permission already granted
-//                        if (!locationPermissionGranted.value) {
-//                            viewModel.setLocationPermissionGranted(
-//                                ContextCompat.checkSelfPermission(
-//                                    context,
-//                                    Manifest.permission.ACCESS_FINE_LOCATION
-//                                ) == PackageManager.PERMISSION_GRANTED
-//                            )
-//                        }
-//
-//                        // If not granted, request permission
-//                        if (!locationPermissionGranted.value) {
-//                            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-//                        } else {
-//                            locationUtils.getGpsCoordinates(context, viewModel)
-//                        }
+                        viewModel.setLocationCoordinates(null)
+                        viewModel.setToggleLocationSearch()
                     },
 
                     ) {

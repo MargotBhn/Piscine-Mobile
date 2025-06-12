@@ -1,6 +1,5 @@
 package com.medium_weather_app.viewModels
 
-import androidx.compose.runtime.MutableIntState
 import androidx.lifecycle.ViewModel
 import com.medium_weather_app.data.model.LocationCoordinates
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,12 +37,8 @@ class WeatherViewModel : ViewModel() {
     private val _locationCoordinates = MutableStateFlow<LocationCoordinates?>(null)
     val locationCoordinates = _locationCoordinates.asStateFlow()
 
-    private val _rationalMessage = MutableStateFlow("")
-    val rationalMessage = _rationalMessage.asStateFlow()
-
-    private val _showRationalMessage = MutableStateFlow(false)
-    val showRationalMessage = _showRationalMessage.asStateFlow()
-
+    private val _toggleLocationSearch = MutableStateFlow(false)
+    val toggleLocationSearch = _toggleLocationSearch.asStateFlow()
 
 
     // -------------------------------------
@@ -70,18 +65,12 @@ class WeatherViewModel : ViewModel() {
         _locationPermissionGranted.value = bool
     }
 
-    fun setLocationCoordinates(coordinates: LocationCoordinates){
+    fun setLocationCoordinates(coordinates: LocationCoordinates?){
         _locationCoordinates.value = coordinates
-        println("Coordinates = $coordinates")
-        _isLoading.value = false
     }
 
-    fun setRationalMessage(message : String){
-        _rationalMessage.value = message
-    }
-
-    fun setShowRationalMessage(bool : Boolean){
-        _showRationalMessage.value = bool
+    fun setToggleLocationSearch(){
+        _toggleLocationSearch.value = !_toggleLocationSearch.value
     }
 
     // -------------------------------------
@@ -90,7 +79,6 @@ class WeatherViewModel : ViewModel() {
 
 
     fun onPermissionResult(isGranted: Boolean) {
-      //  _isLoading.value = false
         if (isGranted) {
             _locationPermissionGranted.value = true
             _searchLocation.value = "Geolocation"
@@ -111,7 +99,6 @@ class WeatherViewModel : ViewModel() {
 
     fun finishLoading() {
         setIsLoading(false)
-        _isLoading.value = false
     }
 
     // -------------------------------------
