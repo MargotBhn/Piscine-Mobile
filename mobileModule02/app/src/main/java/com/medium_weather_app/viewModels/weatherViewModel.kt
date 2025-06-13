@@ -1,9 +1,13 @@
 package com.medium_weather_app.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.medium_weather_app.data.api.SearchApiInstance
+import com.medium_weather_app.data.model.City
 import com.medium_weather_app.data.model.LocationCoordinates
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 
 class WeatherViewModel : ViewModel() {
@@ -40,7 +44,8 @@ class WeatherViewModel : ViewModel() {
     private val _toggleLocationSearch = MutableStateFlow(false)
     val toggleLocationSearch = _toggleLocationSearch.asStateFlow()
 
-
+    private val _apiSearch = MutableStateFlow<List<City>?>(null)
+    val apiSearch = _apiSearch.value
     // -------------------------------------
     //              SETTERS
     // -------------------------------------
@@ -94,11 +99,28 @@ class WeatherViewModel : ViewModel() {
 
     fun startLoading() {
         setIsLoading(true)
+        fetchSearchCities()
        // clearGps()
     }
 
     fun finishLoading() {
         setIsLoading(false)
+    }
+
+    // -------------------------------------
+    //              Search API
+    // -------------------------------------
+
+    fun fetchSearchCities(){
+        viewModelScope.launch {
+            try{
+                val response = SearchApiInstance.api.searchCities("Paris")
+                _apiSearch.value = response.results
+                println(_apiSearch.value)
+            }catch (e: Exception){
+                println("Error on geocoding search api:\n${e.message}")
+            }
+        }
     }
 
     // -------------------------------------

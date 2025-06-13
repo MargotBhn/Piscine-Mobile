@@ -3,6 +3,7 @@ package com.medium_weather_app.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.medium_weather_app.data.model.LocationCoordinates
 import com.medium_weather_app.data.model.ScreenStateEnum
+
 
 @Composable
 fun CurrentlyScreen(
@@ -48,6 +50,7 @@ fun CurrentlyScreen(
                     text = location,
                     color = MaterialTheme.colorScheme.primary
                 )
+//                Button(onClick = "ToDo") { }
             }
 
             ScreenStateEnum.SUCCESS_GPS -> {

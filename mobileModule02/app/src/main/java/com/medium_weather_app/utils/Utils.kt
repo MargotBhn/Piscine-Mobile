@@ -73,16 +73,16 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
         val activity = context as Activity
         var showExplanation =
             shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
-        if (showExplanation) {
-            Log.d("Utils", "Should show location rational")
-            viewModel.setRationalMessage(
-                "\"We need your location to show weather forecasts for your area.\n" +
-                        "\n" +
-                        "Note: When using Android Studio emulator, fine location permission is required for the app to function properly.\""
-            )
-            viewModel.setShowRationalMessage(true)
-        } else
-            viewModel.setShowRationalMessage(false)
+//        if (showExplanation) {
+//            Log.d("Utils", "Should show location rational")
+////            viewModel.setRationalMessage(
+////                "\"We need your location to show weather forecasts for your area.\n" +
+////                        "\n" +
+////                        "Note: When using Android Studio emulator, fine location permission is required for the app to function properly.\""
+////            )
+////            viewModel.setShowRationalMessage(true)
+//        } else
+//            viewModel.setShowRationalMessage(false)
         println("Show explanation = $showExplanation")
     }
 
