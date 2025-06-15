@@ -26,3 +26,11 @@ data class City(
     val admin3: String?,
     val admin4: String?
 )
+
+data class SearchCities(
+    val name: String,
+    val region: String,
+    val country: String,
+    val latitude: Double,
+    val longitude: Double
+)

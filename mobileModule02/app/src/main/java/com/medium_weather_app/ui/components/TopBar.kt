@@ -1,6 +1,5 @@
 package com.medium_weather_app.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -10,16 +9,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,20 +43,6 @@ fun TopBar(
     viewModel: WeatherViewModel,
     locationUtils: LocationUtils
 ) {
-    var enteredText by rememberSaveable { mutableStateOf("") }
-    val getLocation by rememberSaveable { mutableStateOf(false) }
-//    val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
-
-
-//    val locationUtils = LocationUtils(context, viewModel)
-
-//    val permissionLauncher =
-//        rememberLauncherForActivityResult(
-//            contract = ActivityResultContracts.RequestPermission(),
-//            onResult = { isGranted ->
-//                viewModel.onPermissionResult(isGranted)
-//                locationUtils.getGpsCoordinates(context, viewModel)
-//            })
 
 
     TopAppBar(
@@ -64,51 +53,56 @@ fun TopBar(
                     .fillMaxSize()
             )
             {
+                ResearchBar(
+                    focusManager = focusManager,
+                    viewModel = viewModel,
+                    modifier = Modifier.weight(1f)
+                )
                 // -------------------------------------
                 //              TEXT FIELD
                 // -------------------------------------
-                TextField(
-                    value = enteredText,
-                    onValueChange = { data -> enteredText = data },
-                    label = {
-                        Text(
-                            text = "Location",
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(100),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search Location",
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Search
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
-                            viewModel.setSearchLocation(enteredText)
-                            enteredText = ""
-                            focusManager.clearFocus()
-                        }
-                    ),
-
-                    colors = TextFieldDefaults.colors(
-                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
-                        focusedContainerColor = MaterialTheme.colorScheme.background,
-                        focusedTextColor = MaterialTheme.colorScheme.primary,
-                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                )
+//                TextField(
+//                    value = enteredText,
+//                    onValueChange = { data -> enteredText = data },
+//                    label = {
+//                        Text(
+//                            text = "Location",
+//                            color = MaterialTheme.colorScheme.secondary
+//                        )
+//                    },
+//                    singleLine = true,
+//                    shape = RoundedCornerShape(100),
+//                    leadingIcon = {
+//                        Icon(
+//                            imageVector = Icons.Default.Search,
+//                            contentDescription = "Search Location",
+//                            tint = MaterialTheme.colorScheme.secondary
+//                        )
+//                    },
+//                    keyboardOptions = KeyboardOptions(
+//                        imeAction = ImeAction.Search
+//                    ),
+//                    keyboardActions = KeyboardActions(
+//                        onSearch = {
+//                            viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
+//                            viewModel.setSearchLocation(enteredText)
+//                            enteredText = ""
+//                            focusManager.clearFocus()
+//                        }
+//                    ),
+//
+//                    colors = TextFieldDefaults.colors(
+//                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+//                        focusedContainerColor = MaterialTheme.colorScheme.background,
+//                        focusedTextColor = MaterialTheme.colorScheme.primary,
+//                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
+//                        focusedIndicatorColor = Color.Transparent,
+//                        unfocusedIndicatorColor = Color.Transparent
+//
+//                    ),
+//                    modifier = Modifier
+//                        .weight(1f)
+//                )
                 // -------------------------------------
                 //              GEOLOCATION BUTTON
                 // -------------------------------------
@@ -143,6 +137,88 @@ fun TopBar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifier: Modifier) {
+    var enteredText by rememberSaveable { mutableStateOf("") }
+    var expended by rememberSaveable { mutableStateOf(false) }
+
+    val citiesSelection = viewModel.citiesSelection.collectAsState()
+
+
+    ExposedDropdownMenuBox(
+        expanded = expended,
+        onExpandedChange = {if (enteredText.length >=2) expended = it }
+    ) {
+        TextField(
+            value = enteredText,
+            onValueChange = { data ->
+                enteredText = data
+                if (data.length >= 2) {
+                    viewModel.fetchSearchCities(enteredText)
+                    expended = true
+                }
+                else
+                    expended = false
+            },
+            label = {
+                Text(
+                    text = "Location",
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(100),
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search Location",
+                    tint = MaterialTheme.colorScheme.secondary
+                )
+            },
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Search
+            ),
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
+                    viewModel.setSearchLocation(enteredText)
+                    enteredText = ""
+                    focusManager.clearFocus()
+                }
+            ),
+
+            colors = TextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                focusedContainerColor = MaterialTheme.colorScheme.background,
+                focusedTextColor = MaterialTheme.colorScheme.primary,
+                unfocusedTextColor = MaterialTheme.colorScheme.primary,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+
+            ),
+            modifier = modifier.menuAnchor(MenuAnchorType.PrimaryEditable)
+        )
+        ExposedDropdownMenu(
+            expanded = expended,
+            onDismissRequest = { expended = false }
+        ) {
+            citiesSelection.value?.forEach { city ->
+                DropdownMenuItem(
+                    text = { Text("${city.name}, ${city.country} (${city.region})") },
+                    onClick = {
+                        println("\"${city.name}, ${city.country} (${city.region})\"")
+                        expended = false
+                        enteredText = city.name
+
+                    }
+
+                )
+            }
+        }
+    }
+
+}
 
 
 

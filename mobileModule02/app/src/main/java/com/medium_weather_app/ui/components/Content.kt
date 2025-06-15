@@ -96,7 +96,7 @@ fun Content(
                 enabled = true,
                 onClick = {
                     // Clear focus from any currently focused component (keyboard)
-                    focusManager.clearFocus()
+//                    focusManager.clearFocus()
                 },
                 interactionSource = interactionSource,
                 // Prevents any visual feedback effect when clicking on the column

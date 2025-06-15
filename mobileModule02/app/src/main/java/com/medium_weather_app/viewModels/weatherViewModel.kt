@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.medium_weather_app.data.api.SearchApiInstance
 import com.medium_weather_app.data.model.City
 import com.medium_weather_app.data.model.LocationCoordinates
+import com.medium_weather_app.data.model.SearchCities
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -44,8 +45,8 @@ class WeatherViewModel : ViewModel() {
     private val _toggleLocationSearch = MutableStateFlow(false)
     val toggleLocationSearch = _toggleLocationSearch.asStateFlow()
 
-    private val _apiSearch = MutableStateFlow<List<City>?>(null)
-    val apiSearch = _apiSearch.value
+    private val _citiesSelection = MutableStateFlow<List<SearchCities>?>(emptyList())
+    val citiesSelection = _citiesSelection.asStateFlow()
     // -------------------------------------
     //              SETTERS
     // -------------------------------------
@@ -99,7 +100,6 @@ class WeatherViewModel : ViewModel() {
 
     fun startLoading() {
         setIsLoading(true)
-        fetchSearchCities()
        // clearGps()
     }
 
@@ -111,16 +111,34 @@ class WeatherViewModel : ViewModel() {
     //              Search API
     // -------------------------------------
 
-    fun fetchSearchCities(){
+    fun fetchSearchCities(enteredText : String){
         viewModelScope.launch {
             try{
-                val response = SearchApiInstance.api.searchCities("Paris")
-                _apiSearch.value = response.results
-                println(_apiSearch.value)
+                val response = SearchApiInstance.api.searchCities(enteredText)
+                 val cities = response.results ?: emptyList()
+                _citiesSelection.value = mapToSearchCities(cities)
+                println("api reponse = ${_citiesSelection.value}")
             }catch (e: Exception){
                 println("Error on geocoding search api:\n${e.message}")
             }
         }
+    }
+
+    fun mapToSearchCities(cities : List<City>): List<SearchCities>{
+        return cities.map{
+            city ->
+            SearchCities(
+                name = city.name,
+                region = city.admin1 ?: city.admin2 ?:  "",
+                country = city.country ?: city.country_code ?: "",
+                latitude = city.latitude,
+                longitude = city.longitude
+            )
+        }
+    }
+
+    fun searchResultObject(){
+
     }
 
     // -------------------------------------
