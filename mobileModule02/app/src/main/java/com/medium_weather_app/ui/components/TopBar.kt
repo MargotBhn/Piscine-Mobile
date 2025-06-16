@@ -1,7 +1,9 @@
 package com.medium_weather_app.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -59,61 +61,15 @@ fun TopBar(
                     modifier = Modifier.weight(1f)
                 )
                 // -------------------------------------
-                //              TEXT FIELD
-                // -------------------------------------
-//                TextField(
-//                    value = enteredText,
-//                    onValueChange = { data -> enteredText = data },
-//                    label = {
-//                        Text(
-//                            text = "Location",
-//                            color = MaterialTheme.colorScheme.secondary
-//                        )
-//                    },
-//                    singleLine = true,
-//                    shape = RoundedCornerShape(100),
-//                    leadingIcon = {
-//                        Icon(
-//                            imageVector = Icons.Default.Search,
-//                            contentDescription = "Search Location",
-//                            tint = MaterialTheme.colorScheme.secondary
-//                        )
-//                    },
-//                    keyboardOptions = KeyboardOptions(
-//                        imeAction = ImeAction.Search
-//                    ),
-//                    keyboardActions = KeyboardActions(
-//                        onSearch = {
-//                            viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
-//                            viewModel.setSearchLocation(enteredText)
-//                            enteredText = ""
-//                            focusManager.clearFocus()
-//                        }
-//                    ),
-//
-//                    colors = TextFieldDefaults.colors(
-//                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
-//                        focusedContainerColor = MaterialTheme.colorScheme.background,
-//                        focusedTextColor = MaterialTheme.colorScheme.primary,
-//                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
-//                        focusedIndicatorColor = Color.Transparent,
-//                        unfocusedIndicatorColor = Color.Transparent
-//
-//                    ),
-//                    modifier = Modifier
-//                        .weight(1f)
-//                )
-                // -------------------------------------
                 //              GEOLOCATION BUTTON
                 // -------------------------------------
 
                 IconButton(
                     onClick = {
                         focusManager.clearFocus()
-
+                        viewModel.clearSelectedCity()
                         viewModel.startLoading()
                         viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString())
-                        viewModel.setLocationCoordinates(null)
                         viewModel.setToggleLocationSearch()
                     },
 
@@ -145,21 +101,18 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
 
     val citiesSelection = viewModel.citiesSelection.collectAsState()
 
-
     ExposedDropdownMenuBox(
         expanded = expended,
-        onExpandedChange = {if (enteredText.length >=2) expended = it }
+        onExpandedChange = { if (enteredText.length >= 2) expended = it },
+        modifier = modifier
     ) {
         TextField(
             value = enteredText,
             onValueChange = { data ->
                 enteredText = data
-                if (data.length >= 2) {
-                    viewModel.fetchSearchCities(enteredText)
-                    expended = true
-                }
-                else
-                    expended = false
+                viewModel.fetchSearchCities(enteredText)
+                expended = true
+
             },
             label = {
                 Text(
@@ -182,8 +135,21 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
             keyboardActions = KeyboardActions(
                 onSearch = {
                     viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
-                    viewModel.setSearchLocation(enteredText)
-                    enteredText = ""
+                    expended = false
+                    viewModel.clearSelectedCity()
+//                    enteredText = citiesSelection.value?.first()?.name ?: ""
+                    focusManager.clearFocus()
+                    if (citiesSelection.value?.isEmpty() == false) {
+                        Log.d("debug", "citiesSelection not empty")
+                        viewModel.setSelectedCity(citiesSelection.value?.first(), null, null)
+                    }
+                    else
+                    {
+                        Log.d("debug", "citiesSelection empty")
+                        viewModel.setErrorMessage("Location not found")
+                        viewModel.setError()
+                    }
+//                    viewModel.clearSelectedCity()
                     focusManager.clearFocus()
                 }
             ),
@@ -197,7 +163,9 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                 unfocusedIndicatorColor = Color.Transparent
 
             ),
-            modifier = modifier.menuAnchor(MenuAnchorType.PrimaryEditable)
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(MenuAnchorType.PrimaryEditable)
         )
         ExposedDropdownMenu(
             expanded = expended,
@@ -207,10 +175,13 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                 DropdownMenuItem(
                     text = { Text("${city.name}, ${city.country} (${city.region})") },
                     onClick = {
-                        println("\"${city.name}, ${city.country} (${city.region})\"")
-                        expended = false
-                        enteredText = city.name
 
+//                        println("\"${city.name}, ${city.country} (${city.region})\"")
+                        expended = false
+                        viewModel.clearSelectedCity()
+                        enteredText = city.name
+                        focusManager.clearFocus()
+                        viewModel.setSelectedCity(city, null, null)
                     }
 
                 )

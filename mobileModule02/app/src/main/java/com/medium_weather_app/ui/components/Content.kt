@@ -46,9 +46,11 @@ fun Content(
     val isLoading = viewModel.isLoading.collectAsState()
     val lastSearchMethod = viewModel.lastSearchMethod.collectAsState()
     val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
-    val searchLocation = viewModel.searchLocation.collectAsState()
-    val locationCoordinates = viewModel.locationCoordinates.collectAsState()
+//    val searchLocation = viewModel.searchLocation.collectAsState()
+//    val locationCoordinates = viewModel.locationCoordinates.collectAsState()
+    val citySelected = viewModel.citySelected.collectAsState()
     val toggleLocationSearch= viewModel.toggleLocationSearch.collectAsState()
+    val error = viewModel.error.collectAsState()
 
     val context = LocalContext.current
 
@@ -57,30 +59,36 @@ fun Content(
             locationPermissionGranted.value &&
             isLoading.value
         ) {
+            Log.d("debug", "content, searching location via button")
             // Permission accordée, récupérer la localisation
             locationUtils.getGpsCoordinates(context = context, viewModel)
         }
     }
+    Log.d("debug", "content inside")
     if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
         isLoading.value
     ) {
         getLocation(viewModel, locationUtils)
     }
 
+    Log.d("debug", "citySelected = $citySelected")
     val screenState = when {
         isLoading.value -> ScreenStateEnum.LOADING
 
-        lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
-                !locationPermissionGranted.value -> ScreenStateEnum.ERROR
+        error.value == true ->  ScreenStateEnum.ERROR
+//        lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
+//                !locationPermissionGranted.value -> ScreenStateEnum.ERROR
 
-        searchLocation.value.isNotEmpty() &&
-                lastSearchMethod.value == WeatherViewModel.SearchMethod.TEXT_INPUT.toString() -> ScreenStateEnum.SUCCESS_TEXT_FIELD
-
-        locationCoordinates.value != null &&
-                lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() -> ScreenStateEnum.SUCCESS_GPS
+//        citySelected.value != null &&
+//                lastSearchMethod.value == WeatherViewModel.SearchMethod.TEXT_INPUT.toString() -> ScreenStateEnum.SUCCESS_TEXT_FIELD
+//
+//        citySelected.value != null &&
+//                lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() -> ScreenStateEnum.SUCCESS_GPS
+        citySelected.value != null -> ScreenStateEnum.SUCCESS_GPS
 
         else -> ScreenStateEnum.EMPTY
     }
+    Log.d("debut", "screenState = $screenState")
 
     Column(
         verticalArrangement = Arrangement.Center,
@@ -111,23 +119,26 @@ fun Content(
             when (pageIndex) {
                 0 -> CurrentlyScreen(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
-                    location = searchLocation.value,
+//                    location = searchLocation.value,
                     screenState = screenState,
-                    locationCoordinates = locationCoordinates.value
+                    citySelected = citySelected.value,
+                    viewModel = viewModel
                 )
 
                 1 -> TodayScreen(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
-                    location = searchLocation.value,
+//                    location = searchLocation.value,
                     screenState = screenState,
-                    locationCoordinates = locationCoordinates.value
+                    citySelected = citySelected.value,
+                    viewModel = viewModel
                 )
 
                 2 -> WeeklyScreen(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
-                    location = searchLocation.value,
+//                    location = searchLocation.value,
                     screenState = screenState,
-                    locationCoordinates = locationCoordinates.value
+                    citySelected = citySelected.value,
+                    viewModel = viewModel
                 )
 
             }
@@ -159,7 +170,7 @@ fun requestGeolocation(viewModel: WeatherViewModel, locationUtils: LocationUtils
     }
 
     // Check if we should display rationale to user for permission request
-    locationUtils.showRational(context, viewModel)
+//    locationUtils.showRational(context, viewModel)
 
     locationUtils.RequestLocationPermission(viewModel)
     return locationUtils.hasLocationPermission(context)

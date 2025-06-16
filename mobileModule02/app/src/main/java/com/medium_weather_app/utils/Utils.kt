@@ -31,9 +31,6 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
         if (hasLocationPermission(context))
             return true
 
-        // Check if we should display rationale to user for permission request
-        showRational(context, viewModel)
-
         RequestLocationPermission(viewModel)
         return hasLocationPermission(context)
     }
@@ -59,8 +56,15 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
             rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
                 onResult = { isGranted ->
-                    if (countPermissionRequest <= 2)
-                        countPermissionRequest++
+                    if (isGranted) {
+                        viewModel.clearError()
+                    } else {
+                        if (countPermissionRequest < 2) {
+                            countPermissionRequest++
+                        }
+                        viewModel.setError()
+                        viewModel.setErrorMessage("Location permission is required to get your current location. Please enable location access in your device settings and try again.")
+                    }
                 })
 
         // Launch permission request when counter changes (max 2 attempts per Android rules)
@@ -68,26 +72,6 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
             permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
-
-    fun showRational(context: Context, viewModel: WeatherViewModel) {
-        val activity = context as Activity
-        var showExplanation =
-            shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
-//        if (showExplanation) {
-//            Log.d("Utils", "Should show location rational")
-////            viewModel.setRationalMessage(
-////                "\"We need your location to show weather forecasts for your area.\n" +
-////                        "\n" +
-////                        "Note: When using Android Studio emulator, fine location permission is required for the app to function properly.\""
-////            )
-////            viewModel.setShowRationalMessage(true)
-//        } else
-//            viewModel.setShowRationalMessage(false)
-        println("Show explanation = $showExplanation")
-    }
-
-
-    ///////////////////////////////////////////////////////////////////////////
 
     private val _fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
     private val _cancellationToken = CancellationTokenSource()
@@ -101,6 +85,8 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
     ) {
         if (!hasLocationPermission(context)) {
             Log.d("loading", "Permission de localisation non accordée")
+            viewModel.setError()
+            viewModel.setErrorMessage("Location permission is required to get your current location. Please enable location access in your device settings and try again.")
             viewModel.finishLoading()
             return
         }
@@ -111,16 +97,22 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
         ).addOnSuccessListener { location ->
             if (location != null) {
                 Log.d("loading", "utils location = $location")
-                val locationCoordinates = LocationCoordinates(location.latitude, location.longitude)
-                viewModel.setLocationCoordinates(locationCoordinates)
+//                val locationCoordinates = LocationCoordinates(location.latitude, location.longitude)
+//                viewModel.setLocationCoordinates(locationCoordinates)
+                Log.d("debug", "utils location = $location")
+                viewModel.setSelectedCity(null, location.latitude, location.longitude)
                 viewModel.printRequesting()
                 viewModel.finishLoading()
 
             } else {
+                viewModel.setError()
+                viewModel.setErrorMessage("Location not found. Please ensure GPS is enabled and you have a clear signal, then try again.")
                 Log.d("loading", "Impossible d'obtenir la position actuelle")
                 viewModel.finishLoading()
             }
         }.addOnFailureListener { e ->
+            viewModel.setError()
+            viewModel.setErrorMessage("Location not found. Please ensure GPS is enabled and you have a clear signal, then try again.")
             Log.d("loading", "Erreur: ${e.message}")
             viewModel.finishLoading()
         }

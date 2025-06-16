@@ -1,5 +1,6 @@
 package com.medium_weather_app.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,13 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.medium_weather_app.data.model.LocationCoordinates
 import com.medium_weather_app.data.model.ScreenStateEnum
+import com.medium_weather_app.data.model.SearchCity
+import com.medium_weather_app.viewModels.WeatherViewModel
 
 @Composable
 fun TodayScreen(
     tabName: String,
-    location: String,
+//    location: String,
     screenState: ScreenStateEnum,
-    locationCoordinates: LocationCoordinates?
+    citySelected: SearchCity?,
+    viewModel: WeatherViewModel
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -36,23 +40,24 @@ fun TodayScreen(
             }
 
             ScreenStateEnum.ERROR -> {
+                Log.d("debug","error message today= ${viewModel.errorMessage}")
                 Text(
-                    text = "Geolocation is not available, please enable it in your App settings",
+                    text = viewModel.getErrorMessage(),
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center
                 )
             }
 
-            ScreenStateEnum.SUCCESS_TEXT_FIELD -> {
-                Text(
-                    text = location,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+//            ScreenStateEnum.SUCCESS_TEXT_FIELD -> {
+//                Text(
+//                    text = location,
+//                    color = MaterialTheme.colorScheme.primary
+//                )
+//            }
 
             ScreenStateEnum.SUCCESS_GPS -> {
                 Text(
-                    text = "${locationCoordinates?.latitude} ${locationCoordinates?.longitude}",
+                    text = "${citySelected?.name}  ${citySelected?.latitude} ${citySelected?.longitude}",
                     color = MaterialTheme.colorScheme.primary
                 )
             }

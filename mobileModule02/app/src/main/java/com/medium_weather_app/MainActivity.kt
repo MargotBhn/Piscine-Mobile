@@ -47,38 +47,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-//fun checkLocationPermission(context: Context, viewModel: WeatherViewModel) : Boolean{
-//    val locationUtils = LocationUtils(context, viewModel)
-//    var hasFineLocation = locationUtils.hasLocationPermission(context, "FINE")
-//    var hasCoarseLocation = locationUtils.hasLocationPermission(context, "COARSE")
-//
-//    viewModel.setHasFineLocationPermission(hasFineLocation)
-//    viewModel.setHasCoarseLocationPermission(hasCoarseLocation)
-//
-//    println("Fine = $hasFineLocation Coarse = $hasCoarseLocation")
-//    if (hasFineLocation || hasCoarseLocation)
-//        return true
-//    return false
-//}
-//
-//@Composable
-//fun RequestLocationPermission(viewModel: WeatherViewModel){
-//    val context = LocalContext.current
-//    val permissionLauncher =
-//        rememberLauncherForActivityResult(
-//            contract = ActivityResultContracts.RequestPermission(),
-//            onResult = { isGranted ->
-////                viewModel.onPermissionResult(isGranted)
-//                checkLocationPermission(context, viewModel)
-//            })
-//
-//    // because of the launch uni
-//    LaunchedEffect(Unit) {
-//        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-//    }
-//}
-
 @Composable
 fun WeatherApp() {
     val context = LocalContext.current
@@ -89,8 +57,6 @@ fun WeatherApp() {
 
     val selectedIndex by viewModel.selectedIndex.collectAsState()
 
-//    if (!checkLocationPermission(context, viewModel))
-//        RequestLocationPermission(viewModel)
     locationUtils.checkLocationPermission(context, viewModel)
 
 
