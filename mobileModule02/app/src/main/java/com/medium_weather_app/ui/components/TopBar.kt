@@ -33,7 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
@@ -102,14 +106,15 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
     val citiesSelection = viewModel.citiesSelection.collectAsState()
 
     ExposedDropdownMenuBox(
-        expanded = expended,
-        onExpandedChange = { if (enteredText.length >= 2) expended = it },
+        expanded = expended && citiesSelection.value?.isNotEmpty() == true,
+        onExpandedChange = { expended = it },
         modifier = modifier
     ) {
         TextField(
             value = enteredText,
             onValueChange = { data ->
                 enteredText = data
+                viewModel.clearCitiesSelection()
                 viewModel.fetchSearchCities(enteredText)
                 expended = true
 
@@ -137,19 +142,15 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                     viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
                     expended = false
                     viewModel.clearSelectedCity()
-//                    enteredText = citiesSelection.value?.first()?.name ?: ""
                     focusManager.clearFocus()
                     if (citiesSelection.value?.isEmpty() == false) {
                         Log.d("debug", "citiesSelection not empty")
                         viewModel.setSelectedCity(citiesSelection.value?.first(), null, null)
-                    }
-                    else
-                    {
+                    } else {
                         Log.d("debug", "citiesSelection empty")
                         viewModel.setErrorMessage("Location not found")
                         viewModel.setError()
                     }
-//                    viewModel.clearSelectedCity()
                     focusManager.clearFocus()
                 }
             ),
@@ -167,24 +168,38 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                 .fillMaxWidth()
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
         )
-        ExposedDropdownMenu(
-            expanded = expended,
-            onDismissRequest = { expended = false }
-        ) {
-            citiesSelection.value?.forEach { city ->
-                DropdownMenuItem(
-                    text = { Text("${city.name}, ${city.country} (${city.region})") },
-                    onClick = {
+        if (citiesSelection.value?.isNotEmpty() == true) {
+            ExposedDropdownMenu(
+                expanded = expended,
+                onDismissRequest = { expended = false }
+            ) {
+                citiesSelection.value?.forEach { city ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(text = buildAnnotatedString {
+                                withStyle(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                )
+                                {
+                                    append(city.name)
+                                }
+                                withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.secondary))
+                                { append(" ${city.region}, ${city.country}") }
+                            })
+                        },
+                        onClick = {
+                            expended = false
+                            viewModel.clearSelectedCity()
+                            enteredText = city.name
+                            focusManager.clearFocus()
+                            viewModel.setSelectedCity(city, null, null)
+                        }
 
-//                        println("\"${city.name}, ${city.country} (${city.region})\"")
-                        expended = false
-                        viewModel.clearSelectedCity()
-                        enteredText = city.name
-                        focusManager.clearFocus()
-                        viewModel.setSelectedCity(city, null, null)
-                    }
-
-                )
+                    )
+                }
             }
         }
     }

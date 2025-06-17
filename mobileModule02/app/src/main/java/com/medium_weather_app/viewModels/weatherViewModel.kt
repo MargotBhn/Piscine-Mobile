@@ -210,6 +210,10 @@ class WeatherViewModel : ViewModel() {
         }
     }
 
+    fun getWeather (latitude: Double, longitude: Double){
+
+    }
+
 
 
     // -------------------------------------
