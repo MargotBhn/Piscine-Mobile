@@ -4,9 +4,17 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medium_weather_app.data.api.SearchApiInstance
+import com.medium_weather_app.data.api.WeatherApiInstance
 import com.medium_weather_app.data.model.City
-import com.medium_weather_app.data.model.LocationCoordinates
+import com.medium_weather_app.data.model.Current
+import com.medium_weather_app.data.model.CurrentWeather
+import com.medium_weather_app.data.model.Daily
+import com.medium_weather_app.data.model.DailyWeather
+import com.medium_weather_app.data.model.Hourly
+import com.medium_weather_app.data.model.HourlyWeather
 import com.medium_weather_app.data.model.SearchCity
+import com.medium_weather_app.data.model.TodayWeather
+import com.medium_weather_app.data.model.WeeklyWeather
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -57,6 +65,15 @@ class WeatherViewModel : ViewModel() {
 
     private val _errorMessage = MutableStateFlow("")
     val errorMessage = _errorMessage.asStateFlow()
+
+    private val _currentWeather = MutableStateFlow<CurrentWeather?>(null)
+    val currentWeather = _currentWeather.asStateFlow()
+
+    private val _todayWeather = MutableStateFlow<TodayWeather?>(null)
+    val todayWeather = _todayWeather.asStateFlow()
+
+    private val _weeklyWeather = MutableStateFlow<WeeklyWeather?>(null)
+    val weeklyWeather = _weeklyWeather.asStateFlow()
     // -------------------------------------
     //              SETTERS
     // -------------------------------------
@@ -85,11 +102,11 @@ class WeatherViewModel : ViewModel() {
 //        _locationCoordinates.value = coordinates
 //    }
 
-    fun setToggleLocationSearch(){
+    fun setToggleLocationSearch() {
         _toggleLocationSearch.value = !_toggleLocationSearch.value
     }
 
-    fun setSelectedCity(city:SearchCity? ,latitude: Double?, longitude: Double?){
+    fun setSelectedCity(city: SearchCity?, latitude: Double?, longitude: Double?) {
         Log.d("debug", "viewModel city = $city, latitude = $latitude longitude = $longitude")
 
         if (city != null) {
@@ -104,8 +121,7 @@ class WeatherViewModel : ViewModel() {
             Log.d("debug", "viewmodel ${_citySelected.value}")
             Log.d("debug", "viewModel coordonnees via search field")
             clearError()
-        }
-        else if (latitude != null && longitude != null) {
+        } else if (latitude != null && longitude != null) {
             clearSelectedCity()
             _citySelected.value = SearchCity(
                 name = "",
@@ -116,40 +132,39 @@ class WeatherViewModel : ViewModel() {
             )
             Log.d("debug", "viewModel coordonnees via bouton")
             clearError()
-        }
-        else{
+        } else {
             setError()
             setErrorMessage("Could not find the location. Please try again")
         }
         println("View Model Coordinates = ${_citySelected.value}")
     }
 
-    fun clearSelectedCity(){
+    fun clearSelectedCity() {
         _citySelected.value = null
     }
 
-    fun setError(){
+    fun setError() {
         _error.value = true
     }
 
-    fun clearError(){
+    fun clearError() {
         _error.value = false
     }
 
 
-    fun setErrorMessage(message : String){
+    fun setErrorMessage(message: String) {
         _errorMessage.value = message
     }
 
-    fun getErrorMessage() : String{
+    fun getErrorMessage(): String {
         return _errorMessage.value
     }
 
-    fun clearErrorMessage(){
+    fun clearErrorMessage() {
         _errorMessage.value = ""
     }
 
-    fun clearCitiesSelection(){
+    fun clearCitiesSelection() {
         _citiesSelection.value = emptyList()
     }
 
@@ -180,47 +195,103 @@ class WeatherViewModel : ViewModel() {
     //              Search API
     // -------------------------------------
 
-    fun fetchSearchCities(enteredText : String){
+    fun fetchSearchCities(enteredText: String) {
         viewModelScope.launch {
-            try{
+            try {
                 clearErrorMessage()
                 val response = SearchApiInstance.api.searchCities(enteredText)
-                 val cities = response.results ?: emptyList()
+                val cities = response.results ?: emptyList()
                 _citiesSelection.value = mapToSearchCities(cities)
                 clearError()
-                println("api reponse = ${_citiesSelection.value}")
-            }catch (e: Exception){
+                Log.d("api", "api reponse = ${_citiesSelection.value}")
+            } catch (e: Exception) {
                 setError()
                 setErrorMessage("The service connection lost. Please check your internet connection or try later")
-                println("Error on geocoding search api:\n${e.message}")
+                Log.d("api", "Error on geocoding search api:\n${e.message}")
             }
         }
     }
 
-    fun mapToSearchCities(cities : List<City>): List<SearchCity>{
-        return cities.map{
-            city ->
+    fun mapToSearchCities(cities: List<City>): List<SearchCity> {
+        return cities.map { city ->
             SearchCity(
                 name = city.name,
-                region = city.admin1 ?: city.admin2 ?:  "",
+                region = city.admin1 ?: city.admin2 ?: "",
                 country = city.country ?: city.country_code ?: "",
                 latitude = city.latitude,
                 longitude = city.longitude
             )
         }
     }
+    // -------------------------------------
+    //              Weather API
+    // -------------------------------------
 
-    fun getWeather (latitude: Double, longitude: Double){
+    fun getWeather(searchedCity: SearchCity) {
+        viewModelScope.launch {
+            try {
+                clearErrorMessage()
+                clearError()
+                val response = WeatherApiInstance.api.getWeather(
+                    latitude = searchedCity.latitude,
+                    longitude = searchedCity.longitude
+                )
+                val currentWeather = mapToCurrentWeather(response.current)
+                val todayWeather = mapToTodayWeather(response.hourly)
+                val weeklyWeather = mapToWeeklyWeather(response.daily)
 
+                _currentWeather.value = currentWeather
+                _todayWeather.value = todayWeather
+                _weeklyWeather.value = weeklyWeather
+
+            } catch (e: Exception) {
+                setError()
+                setErrorMessage("Unable to retrieve weather data. Please check your internet connection.")
+            }
+        }
     }
 
+    private fun mapToCurrentWeather(current: Current): CurrentWeather {
+        return CurrentWeather(
+            temperature = current.temperature2m,
+            weatherCode = current.weatherCode,
+            windSpeed = current.windSpeed10m,
+            time = current.time
+        )
+    }
+
+    private fun mapToTodayWeather(hourly: Hourly): TodayWeather {
+        val hourlyForecasts = hourly.time.mapIndexed { index, time ->
+            HourlyWeather(
+                time = time,
+                temperature = hourly.temperature2m[index],
+                weatherCode = hourly.weatherCode[index],
+                windSpeed = hourly.windSpeed10m[index]
+            )
+        }
+
+        return TodayWeather(hourlyForecasts = hourlyForecasts)
+    }
+
+    private fun mapToWeeklyWeather(daily: Daily): WeeklyWeather {
+        val dailyForecasts = daily.time.mapIndexed { index, date ->
+            DailyWeather(
+                date = date,
+                weatherCode = daily.weatherCode[index],
+                maxTemperature = daily.temperature2mMax[index],
+                minTemperature = daily.temperature2mMin[index]
+            )
+        }
+
+        return WeeklyWeather(dailyForecasts = dailyForecasts)
+    }
 
 
     // -------------------------------------
     //              test
     // -------------------------------------
 
-    fun printRequesting(){
+    fun printRequesting() {
         println("Is requesting = ${_isLoading.value}")
     }
 

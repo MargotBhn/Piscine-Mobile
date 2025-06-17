@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +28,6 @@ import com.medium_weather_app.ui.screens.WeeklyScreen
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
 import com.weatherapp.data.model.WeatherTabEnum
-
 
 @Composable
 fun Content(
@@ -48,11 +48,18 @@ fun Content(
     val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
 //    val searchLocation = viewModel.searchLocation.collectAsState()
 //    val locationCoordinates = viewModel.locationCoordinates.collectAsState()
-    val citySelected = viewModel.citySelected.collectAsState()
+    val citySelected by viewModel.citySelected.collectAsState()
     val toggleLocationSearch= viewModel.toggleLocationSearch.collectAsState()
     val error = viewModel.error.collectAsState()
 
     val context = LocalContext.current
+
+    LaunchedEffect(citySelected) {
+        Log.d("debug", "Current dans launch effect, citySelected = $citySelected")
+        citySelected?.let { city ->
+            viewModel.getWeather(city)
+        }
+    }
 
     LaunchedEffect(locationPermissionGranted.value, toggleLocationSearch.value) {
         if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
@@ -84,7 +91,7 @@ fun Content(
 //
 //        citySelected.value != null &&
 //                lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() -> ScreenStateEnum.SUCCESS_GPS
-        citySelected.value != null -> ScreenStateEnum.SUCCESS_GPS
+        citySelected != null -> ScreenStateEnum.SUCCESS_GPS
 
         else -> ScreenStateEnum.EMPTY
     }
@@ -121,7 +128,7 @@ fun Content(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
 //                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected.value,
+                    citySelected = citySelected,
                     viewModel = viewModel
                 )
 
@@ -129,7 +136,7 @@ fun Content(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
 //                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected.value,
+                    citySelected = citySelected,
                     viewModel = viewModel
                 )
 
@@ -137,7 +144,7 @@ fun Content(
                     tabName = WeatherTabEnum.entries[pageIndex].title,
 //                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected.value,
+                    citySelected = citySelected,
                     viewModel = viewModel
                 )
 

@@ -4,20 +4,18 @@ import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.medium_weather_app.data.model.LocationCoordinates
 import com.medium_weather_app.data.model.ScreenStateEnum
 import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.viewModels.WeatherViewModel
-
 
 @Composable
 fun CurrentlyScreen(
@@ -27,6 +25,8 @@ fun CurrentlyScreen(
     citySelected: SearchCity?,
     viewModel: WeatherViewModel
 ) {
+    val currentWeather by viewModel.currentWeather.collectAsState()
+//    val currentWeather by viewModel.currentWeather.collectAsState()
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -66,6 +66,11 @@ fun CurrentlyScreen(
                     text = "${citySelected?.name} ${citySelected?.latitude} ${citySelected?.longitude}",
                     color = MaterialTheme.colorScheme.primary
                 )
+                println("currentWeather = $currentWeather")
+                currentWeather?.let { current ->
+                    Text("Actuellement: ${current.temperature}°C")
+                    Text("Vent: ${current.windSpeed} km/h")
+                }
             }
 
             ScreenStateEnum.EMPTY -> {
