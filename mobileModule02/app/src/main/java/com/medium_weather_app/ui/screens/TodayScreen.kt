@@ -8,13 +8,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import com.medium_weather_app.data.model.LocationCoordinates
 import com.medium_weather_app.data.model.ScreenStateEnum
 import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.viewModels.WeatherViewModel
+import androidx.compose.runtime.getValue
 
 @Composable
 fun TodayScreen(
@@ -24,6 +25,7 @@ fun TodayScreen(
     citySelected: SearchCity?,
     viewModel: WeatherViewModel
 ) {
+    val todayWeather by viewModel.currentWeather.collectAsState()
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

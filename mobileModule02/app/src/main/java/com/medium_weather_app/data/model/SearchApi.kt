@@ -28,10 +28,10 @@ data class City(
 )
 
 data class SearchCity(
-    var name: String,
-    var region: String,
-    var country: String,
-    var latitude: Double,
-    var longitude: Double
+    val name: String,
+    val region: String,
+    val country: String,
+    val latitude: Double,
+    val longitude: Double
 )
 

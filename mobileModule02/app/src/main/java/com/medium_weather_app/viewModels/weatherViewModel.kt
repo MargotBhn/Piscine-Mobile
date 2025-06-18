@@ -3,6 +3,8 @@ package com.medium_weather_app.viewModels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medium_weather_app.data.api.ReverseGeocodingApiInstance
+import com.medium_weather_app.data.api.ReverseGeocodingApiService
 import com.medium_weather_app.data.api.SearchApiInstance
 import com.medium_weather_app.data.api.WeatherApiInstance
 import com.medium_weather_app.data.model.City
@@ -12,9 +14,11 @@ import com.medium_weather_app.data.model.Daily
 import com.medium_weather_app.data.model.DailyWeather
 import com.medium_weather_app.data.model.Hourly
 import com.medium_weather_app.data.model.HourlyWeather
+import com.medium_weather_app.data.model.ReverseApiResponse
 import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.data.model.TodayWeather
 import com.medium_weather_app.data.model.WeeklyWeather
+import com.weatherapp.data.model.WeatherCodeMapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -224,6 +228,42 @@ class WeatherViewModel : ViewModel() {
         }
     }
     // -------------------------------------
+    //              Reverse Geocoding API
+    // -------------------------------------
+
+    fun fetchReverseGeocoding(latitude: Double, longitude: Double) {
+        viewModelScope.launch {
+            try {
+                clearError()
+                clearErrorMessage()
+                val response = ReverseGeocodingApiInstance.api.getReverseGeocoding(
+                    lat = latitude,
+                    lon = longitude
+                )
+                mapToCitySelected(latitude, longitude, response)
+            } catch (e: Exception) {
+                setError()
+                setErrorMessage("The service connection lost. Please check your internet connection or try later")
+                Log.d("api", "Error on reverse geocoding api:\n${e.message}")
+            }
+        }
+    }
+
+    fun mapToCitySelected(latitude : Double, longitude: Double, reverseResponse : ReverseApiResponse){
+        _citySelected.value = SearchCity(
+            name = reverseResponse.address.city ?: reverseResponse.address.town ?: reverseResponse.address.suburb ?: "",
+            country = reverseResponse.address.country,
+            region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?:"",
+            latitude = latitude,
+            longitude = longitude
+        )
+
+
+
+    }
+
+
+    // -------------------------------------
     //              Weather API
     // -------------------------------------
 
@@ -236,9 +276,9 @@ class WeatherViewModel : ViewModel() {
                     latitude = searchedCity.latitude,
                     longitude = searchedCity.longitude
                 )
-                val currentWeather = mapToCurrentWeather(response.current)
-                val todayWeather = mapToTodayWeather(response.hourly)
-                val weeklyWeather = mapToWeeklyWeather(response.daily)
+                val currentWeather = mapToCurrentWeather(response.current, searchedCity)
+                val todayWeather = mapToTodayWeather(response.hourly, searchedCity)
+                val weeklyWeather = mapToWeeklyWeather(response.daily, searchedCity)
 
                 _currentWeather.value = currentWeather
                 _todayWeather.value = todayWeather
@@ -251,39 +291,54 @@ class WeatherViewModel : ViewModel() {
         }
     }
 
-    private fun mapToCurrentWeather(current: Current): CurrentWeather {
+    private fun mapToCurrentWeather(current: Current,searchedCity: SearchCity): CurrentWeather {
         return CurrentWeather(
+            name = searchedCity.name,
+            region = searchedCity.region,
+            country = searchedCity.country,
             temperature = current.temperature2m,
             weatherCode = current.weatherCode,
             windSpeed = current.windSpeed10m,
-            time = current.time
+            time = current.time,
+            weatherDescription = WeatherCodeMapper.getDescription(current.weatherCode)
         )
     }
 
-    private fun mapToTodayWeather(hourly: Hourly): TodayWeather {
+    private fun mapToTodayWeather(hourly: Hourly, searchedCity: SearchCity): TodayWeather {
         val hourlyForecasts = hourly.time.mapIndexed { index, time ->
             HourlyWeather(
                 time = time,
                 temperature = hourly.temperature2m[index],
                 weatherCode = hourly.weatherCode[index],
-                windSpeed = hourly.windSpeed10m[index]
+                windSpeed = hourly.windSpeed10m[index],
+                weatherDescription = WeatherCodeMapper.getDescription(hourly.weatherCode[index])
             )
         }
-
-        return TodayWeather(hourlyForecasts = hourlyForecasts)
+        return TodayWeather(
+            hourlyForecasts = hourlyForecasts,
+            name = searchedCity.name,
+            region = searchedCity.region,
+            country = searchedCity.country
+        )
     }
 
-    private fun mapToWeeklyWeather(daily: Daily): WeeklyWeather {
+    private fun mapToWeeklyWeather(daily: Daily, searchedCity: SearchCity): WeeklyWeather {
         val dailyForecasts = daily.time.mapIndexed { index, date ->
             DailyWeather(
                 date = date,
                 weatherCode = daily.weatherCode[index],
                 maxTemperature = daily.temperature2mMax[index],
-                minTemperature = daily.temperature2mMin[index]
+                minTemperature = daily.temperature2mMin[index],
+                weatherDescription = WeatherCodeMapper.getDescription(daily.weatherCode[index])
             )
         }
 
-        return WeeklyWeather(dailyForecasts = dailyForecasts)
+        return WeeklyWeather(
+            dailyForecasts = dailyForecasts,
+            name = searchedCity.name,
+            region = searchedCity.region,
+            country = searchedCity.country
+        )
     }
 
 

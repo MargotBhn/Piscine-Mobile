@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import com.medium_weather_app.data.model.ScreenStateEnum
 import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.viewModels.WeatherViewModel
@@ -26,26 +27,18 @@ fun CurrentlyScreen(
     viewModel: WeatherViewModel
 ) {
     val currentWeather by viewModel.currentWeather.collectAsState()
-//    val currentWeather by viewModel.currentWeather.collectAsState()
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize()
     ) {
-
-
-        Text(
-            text = tabName,
-            color = MaterialTheme.colorScheme.primary
-        )
-
         when (screenState) {
             ScreenStateEnum.LOADING -> {
                 CircularProgressIndicator()
             }
 
             ScreenStateEnum.ERROR -> {
-                Log.d("debug","error message curr = ${viewModel.errorMessage}")
+                Log.d("debug", "error message curr = ${viewModel.errorMessage}")
                 Text(
                     text = viewModel.getErrorMessage(),
                     color = MaterialTheme.colorScheme.error,
@@ -53,23 +46,20 @@ fun CurrentlyScreen(
                 )
             }
 
-//            ScreenStateEnum.SUCCESS_TEXT_FIELD -> {
-//                Text(
-//                    text = location,
-//                    color = MaterialTheme.colorScheme.primary
-//                )
-////                Button(onClick = "ToDo") { }
-//            }
-
             ScreenStateEnum.SUCCESS_GPS -> {
-                Text(
-                    text = "${citySelected?.name} ${citySelected?.latitude} ${citySelected?.longitude}",
-                    color = MaterialTheme.colorScheme.primary
-                )
-                println("currentWeather = $currentWeather")
                 currentWeather?.let { current ->
-                    Text("Actuellement: ${current.temperature}°C")
-                    Text("Vent: ${current.windSpeed} km/h")
+                    Text(
+                        text = (
+                                current.region + "\n" +
+                                        current.name + "\n" +
+                                        current.country + "\n" +
+                                        current.temperature + "°C\n" +
+                                        current.windSpeed + "km/h"
+                                ),
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                        fontSize = 20.sp
+                    )
                 }
             }
 

@@ -101,6 +101,7 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
 //                viewModel.setLocationCoordinates(locationCoordinates)
                 Log.d("debug", "utils location = $location")
                 viewModel.setSelectedCity(null, location.latitude, location.longitude)
+                viewModel.fetchReverseGeocoding(location.latitude, location.longitude)
                 viewModel.printRequesting()
                 viewModel.finishLoading()
 
@@ -116,7 +117,5 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
             Log.d("loading", "Erreur: ${e.message}")
             viewModel.finishLoading()
         }
-
-
     }
 }
