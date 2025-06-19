@@ -111,8 +111,6 @@ class WeatherViewModel : ViewModel() {
     }
 
     fun setSelectedCity(city: SearchCity?, latitude: Double?, longitude: Double?) {
-        Log.d("debug", "viewModel city = $city, latitude = $latitude longitude = $longitude")
-
         if (city != null) {
             clearSelectedCity()
             _citySelected.value = SearchCity(
@@ -122,25 +120,15 @@ class WeatherViewModel : ViewModel() {
                 latitude = city.latitude,
                 longitude = city.longitude
             )
-            Log.d("debug", "viewmodel ${_citySelected.value}")
-            Log.d("debug", "viewModel coordonnees via search field")
             clearError()
         } else if (latitude != null && longitude != null) {
             clearSelectedCity()
-            _citySelected.value = SearchCity(
-                name = "",
-                country = "",
-                region = "",
-                latitude = latitude,
-                longitude = longitude
-            )
-            Log.d("debug", "viewModel coordonnees via bouton")
+            fetchReverseGeocoding(latitude, longitude)
             clearError()
         } else {
             setError()
             setErrorMessage("Could not find the location. Please try again")
         }
-        println("View Model Coordinates = ${_citySelected.value}")
     }
 
     fun clearSelectedCity() {
@@ -172,21 +160,6 @@ class WeatherViewModel : ViewModel() {
         _citiesSelection.value = emptyList()
     }
 
-
-    // -------------------------------------
-    //              GPS FUNCTIONS
-    // -------------------------------------
-
-
-//    fun onPermissionResult(isGranted: Boolean) {
-//        if (isGranted) {
-//            _locationPermissionGranted.value = true
-//            _searchLocation.value = "Geolocation"
-//        } else {
-//            _locationPermissionGranted.value = false
-//        }
-//    }
-
     fun startLoading() {
         setIsLoading(true)
     }
@@ -207,11 +180,9 @@ class WeatherViewModel : ViewModel() {
                 val cities = response.results ?: emptyList()
                 _citiesSelection.value = mapToSearchCities(cities)
                 clearError()
-                Log.d("api", "api reponse = ${_citiesSelection.value}")
             } catch (e: Exception) {
                 setError()
-                setErrorMessage("The service connection lost. Please check your internet connection or try later")
-                Log.d("api", "Error on geocoding search api:\n${e.message}")
+                setErrorMessage("The service connection lost. Please check your internet connection or try later as the free geocoding service may have reached its limits.")
             }
         }
     }
@@ -232,6 +203,7 @@ class WeatherViewModel : ViewModel() {
     // -------------------------------------
 
     fun fetchReverseGeocoding(latitude: Double, longitude: Double) {
+        startLoading()
         viewModelScope.launch {
             try {
                 clearError()
@@ -242,22 +214,26 @@ class WeatherViewModel : ViewModel() {
                 )
                 mapToCitySelected(latitude, longitude, response)
             } catch (e: Exception) {
+                finishLoading()
                 setError()
                 setErrorMessage("The service connection lost. Please check your internet connection or try later")
-                Log.d("api", "Error on reverse geocoding api:\n${e.message}")
             }
         }
     }
 
-    fun mapToCitySelected(latitude : Double, longitude: Double, reverseResponse : ReverseApiResponse){
+    fun mapToCitySelected(
+        latitude: Double,
+        longitude: Double,
+        reverseResponse: ReverseApiResponse
+    ) {
         _citySelected.value = SearchCity(
-            name = reverseResponse.address.city ?: reverseResponse.address.town ?: reverseResponse.address.suburb ?: "",
+            name = reverseResponse.address.city ?: reverseResponse.address.town
+            ?: reverseResponse.address.suburb ?: "",
             country = reverseResponse.address.country,
-            region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?:"",
+            region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?: "",
             latitude = latitude,
             longitude = longitude
         )
-
 
 
     }
@@ -276,6 +252,7 @@ class WeatherViewModel : ViewModel() {
                     latitude = searchedCity.latitude,
                     longitude = searchedCity.longitude
                 )
+
                 val currentWeather = mapToCurrentWeather(response.current, searchedCity)
                 val todayWeather = mapToTodayWeather(response.hourly, searchedCity)
                 val weeklyWeather = mapToWeeklyWeather(response.daily, searchedCity)
@@ -283,15 +260,18 @@ class WeatherViewModel : ViewModel() {
                 _currentWeather.value = currentWeather
                 _todayWeather.value = todayWeather
                 _weeklyWeather.value = weeklyWeather
+                finishLoading()
 
             } catch (e: Exception) {
                 setError()
                 setErrorMessage("Unable to retrieve weather data. Please check your internet connection.")
+                println("Error on Weather API : ${e.message}")
+                finishLoading()
             }
         }
     }
 
-    private fun mapToCurrentWeather(current: Current,searchedCity: SearchCity): CurrentWeather {
+    private fun mapToCurrentWeather(current: Current, searchedCity: SearchCity): CurrentWeather {
         return CurrentWeather(
             name = searchedCity.name,
             region = searchedCity.region,
@@ -305,9 +285,9 @@ class WeatherViewModel : ViewModel() {
     }
 
     private fun mapToTodayWeather(hourly: Hourly, searchedCity: SearchCity): TodayWeather {
-        val hourlyForecasts = hourly.time.mapIndexed { index, time ->
+        val hourlyForecasts = hourly.time.take(24).mapIndexed { index, time ->
             HourlyWeather(
-                time = time,
+                time = time.substring(startIndex = time.length - 5, endIndex = time.length),
                 temperature = hourly.temperature2m[index],
                 weatherCode = hourly.weatherCode[index],
                 windSpeed = hourly.windSpeed10m[index],
@@ -340,15 +320,4 @@ class WeatherViewModel : ViewModel() {
             country = searchedCity.country
         )
     }
-
-
-    // -------------------------------------
-    //              test
-    // -------------------------------------
-
-    fun printRequesting() {
-        println("Is requesting = ${_isLoading.value}")
-    }
-
-
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.TextUnit
 import com.medium_weather_app.data.model.ScreenStateEnum
 import com.medium_weather_app.ui.screens.CurrentlyScreen
 import com.medium_weather_app.ui.screens.TodayScreen
@@ -35,10 +36,10 @@ fun Content(
     pagerState: PagerState,
     focusManager: FocusManager,
     viewModel: WeatherViewModel,
-    locationUtils: LocationUtils
+    locationUtils: LocationUtils,
+    adaptiveFontSize : TextUnit
 ) {
 
-    Log.d("loading", "Inside Content")
     // Create an interaction source instance to prevent interference with other native components (like buttons)
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -46,10 +47,8 @@ fun Content(
     val isLoading = viewModel.isLoading.collectAsState()
     val lastSearchMethod = viewModel.lastSearchMethod.collectAsState()
     val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
-//    val searchLocation = viewModel.searchLocation.collectAsState()
-//    val locationCoordinates = viewModel.locationCoordinates.collectAsState()
     val citySelected by viewModel.citySelected.collectAsState()
-    val toggleLocationSearch= viewModel.toggleLocationSearch.collectAsState()
+    val toggleLocationSearch = viewModel.toggleLocationSearch.collectAsState()
     val error = viewModel.error.collectAsState()
 
     val context = LocalContext.current
@@ -63,8 +62,8 @@ fun Content(
 
     LaunchedEffect(locationPermissionGranted.value, toggleLocationSearch.value) {
         if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
-            locationPermissionGranted.value &&
-            isLoading.value
+            locationPermissionGranted.value
+            // && isLoading.value
         ) {
             Log.d("debug", "content, searching location via button")
             // Permission accordée, récupérer la localisation
@@ -75,24 +74,14 @@ fun Content(
     if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
         isLoading.value
     ) {
-        getLocation(viewModel, locationUtils)
+        GetLocation(viewModel, locationUtils)
     }
 
     Log.d("debug", "citySelected = $citySelected")
     val screenState = when {
         isLoading.value -> ScreenStateEnum.LOADING
-
-        error.value == true ->  ScreenStateEnum.ERROR
-//        lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
-//                !locationPermissionGranted.value -> ScreenStateEnum.ERROR
-
-//        citySelected.value != null &&
-//                lastSearchMethod.value == WeatherViewModel.SearchMethod.TEXT_INPUT.toString() -> ScreenStateEnum.SUCCESS_TEXT_FIELD
-//
-//        citySelected.value != null &&
-//                lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() -> ScreenStateEnum.SUCCESS_GPS
+        error.value == true -> ScreenStateEnum.ERROR
         citySelected != null -> ScreenStateEnum.SUCCESS_GPS
-
         else -> ScreenStateEnum.EMPTY
     }
     Log.d("debut", "screenState = $screenState")
@@ -111,7 +100,7 @@ fun Content(
                 enabled = true,
                 onClick = {
                     // Clear focus from any currently focused component (keyboard)
-//                    focusManager.clearFocus()
+                    focusManager.clearFocus()
                 },
                 interactionSource = interactionSource,
                 // Prevents any visual feedback effect when clicking on the column
@@ -125,27 +114,21 @@ fun Content(
         ) { pageIndex ->
             when (pageIndex) {
                 0 -> CurrentlyScreen(
-                    tabName = WeatherTabEnum.entries[pageIndex].title,
-//                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    adaptiveFontSize = adaptiveFontSize
                 )
 
                 1 -> TodayScreen(
-                    tabName = WeatherTabEnum.entries[pageIndex].title,
-//                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    adaptiveFontSize = adaptiveFontSize
                 )
 
                 2 -> WeeklyScreen(
-                    tabName = WeatherTabEnum.entries[pageIndex].title,
-//                    location = searchLocation.value,
                     screenState = screenState,
-                    citySelected = citySelected,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    adaptiveFontSize = adaptiveFontSize
                 )
 
             }
@@ -154,7 +137,7 @@ fun Content(
 }
 
 @Composable
-fun getLocation(viewModel: WeatherViewModel, locationUtils: LocationUtils) {
+fun GetLocation(viewModel: WeatherViewModel, locationUtils: LocationUtils) {
     viewModel.startLoading()
     val locationPermission = requestGeolocation(viewModel, locationUtils)
     viewModel.setLocationPermissionGranted(locationPermission)

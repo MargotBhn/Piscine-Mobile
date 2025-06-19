@@ -12,7 +12,7 @@ interface GeocodingApiService {
     @GET("search")
     suspend fun searchCities(
         @Query("name") name: String,
-        @Query("count") count: Int = 10,
+        @Query("count") count: Int = 5,
         @Query("format") format: String = "json",
         @Query("language") language: String = "fr"
     ): CitySearchResponse

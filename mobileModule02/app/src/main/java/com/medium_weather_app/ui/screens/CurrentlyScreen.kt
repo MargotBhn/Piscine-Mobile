@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.medium_weather_app.data.model.ScreenStateEnum
 import com.medium_weather_app.data.model.SearchCity
@@ -20,11 +21,9 @@ import com.medium_weather_app.viewModels.WeatherViewModel
 
 @Composable
 fun CurrentlyScreen(
-    tabName: String,
-//    location: String,
     screenState: ScreenStateEnum,
-    citySelected: SearchCity?,
-    viewModel: WeatherViewModel
+    viewModel: WeatherViewModel,
+    adaptiveFontSize : TextUnit
 ) {
     val currentWeather by viewModel.currentWeather.collectAsState()
     Column(
@@ -46,6 +45,7 @@ fun CurrentlyScreen(
                 )
             }
 
+
             ScreenStateEnum.SUCCESS_GPS -> {
                 currentWeather?.let { current ->
                     Text(
@@ -58,7 +58,7 @@ fun CurrentlyScreen(
                                 ),
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,
-                        fontSize = 20.sp
+                        fontSize = adaptiveFontSize
                     )
                 }
             }

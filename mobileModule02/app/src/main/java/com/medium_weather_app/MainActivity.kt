@@ -1,28 +1,21 @@
 package com.medium_weather_app
 
-import android.Manifest
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.gms.location.LocationServices
 import com.medium_weather_app.ui.components.BottomBar
 import com.medium_weather_app.ui.components.Content
 import com.medium_weather_app.ui.components.TopBar
@@ -52,7 +45,6 @@ fun WeatherApp() {
     val context = LocalContext.current
 
     val viewModel: WeatherViewModel = viewModel()
-    Log.d("loading", "start loading = ${viewModel.isLoading}")
     val locationUtils = LocationUtils(context, viewModel)
 
     val selectedIndex by viewModel.selectedIndex.collectAsState()
@@ -88,7 +80,6 @@ fun WeatherApp() {
         topBar = {
             TopBar(
                 focusManager = focusManager,
-                //  requestLocationPermission = requestLocationPermission,
                 viewModel = viewModel,
                 locationUtils = locationUtils
             )
@@ -103,7 +94,8 @@ fun WeatherApp() {
             pagerState = pagerState,
             focusManager = focusManager,
             viewModel = viewModel,
-            locationUtils = locationUtils
+            locationUtils = locationUtils,
+            adaptiveFontSize = adaptiveFontSize
         )
     }
 }

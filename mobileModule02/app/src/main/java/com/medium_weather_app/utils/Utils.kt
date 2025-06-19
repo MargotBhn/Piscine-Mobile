@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
@@ -51,13 +53,15 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
     @Composable
     fun RequestLocationPermission(viewModel: WeatherViewModel) {
         var countPermissionRequest by remember { mutableIntStateOf(0) }
-
+        var context = LocalContext.current
         val permissionLauncher =
             rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
                 onResult = { isGranted ->
                     if (isGranted) {
                         viewModel.clearError()
+//                        viewModel.setToggleLocationSearch()
+                        getGpsCoordinates(context, viewModel)
                     } else {
                         if (countPermissionRequest < 2) {
                             countPermissionRequest++
@@ -77,7 +81,6 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
     private val _cancellationToken = CancellationTokenSource()
 
 
-    //    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     @SuppressLint("MissingPermission")
     fun getGpsCoordinates(
         context: Context,
@@ -96,19 +99,12 @@ class LocationUtils(context: Context, viewModel: WeatherViewModel) {
             Priority.PRIORITY_HIGH_ACCURACY, _cancellationToken.token
         ).addOnSuccessListener { location ->
             if (location != null) {
-                Log.d("loading", "utils location = $location")
-//                val locationCoordinates = LocationCoordinates(location.latitude, location.longitude)
-//                viewModel.setLocationCoordinates(locationCoordinates)
-                Log.d("debug", "utils location = $location")
+                println("INSIDE UTILS ASKING PERMISSION")
                 viewModel.setSelectedCity(null, location.latitude, location.longitude)
-                viewModel.fetchReverseGeocoding(location.latitude, location.longitude)
-                viewModel.printRequesting()
-                viewModel.finishLoading()
 
             } else {
                 viewModel.setError()
                 viewModel.setErrorMessage("Location not found. Please ensure GPS is enabled and you have a clear signal, then try again.")
-                Log.d("loading", "Impossible d'obtenir la position actuelle")
                 viewModel.finishLoading()
             }
         }.addOnFailureListener { e ->

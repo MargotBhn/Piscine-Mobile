@@ -2,7 +2,10 @@ package com.medium_weather_app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -17,15 +20,16 @@ import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.viewModels.WeatherViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 
 
 @Composable
 fun WeeklyScreen(
-    tabName: String,
-//    location: String,
     screenState: ScreenStateEnum,
-    citySelected: SearchCity?,
-    viewModel: WeatherViewModel
+    viewModel: WeatherViewModel,
+    adaptiveFontSize : TextUnit
 ) {
     val weeklyWeather by viewModel.weeklyWeather.collectAsState()
     Column(
@@ -33,11 +37,6 @@ fun WeeklyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize()
     ) {
-        Text(
-            text = tabName,
-            color = MaterialTheme.colorScheme.primary
-        )
-
         when (screenState) {
             ScreenStateEnum.LOADING -> {
                 CircularProgressIndicator()
@@ -52,34 +51,68 @@ fun WeeklyScreen(
                 )
             }
 
-//            ScreenStateEnum.SUCCESS_TEXT_FIELD -> {
-//                Text(
-//                    text = location,
-//                    color = MaterialTheme.colorScheme.primary
-//                )
-//            }
-
             ScreenStateEnum.SUCCESS_GPS -> {
 
-                weeklyWeather?.let { weeklyList ->
-                    LazyColumn {
-                        items(weeklyList){
-                            daily ->
-                            Text(text = daily.date)
+                weeklyWeather?.let { weekly ->
+                    LazyColumn (
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+
+
+                    ){
+                        item {
+                            Text(
+                                text = (
+                                        weekly.name + "\n" +
+                                                weekly.region + "\n" +
+                                                weekly.country
+                                        ),
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = adaptiveFontSize,
+                            )
+                        }
+                        items(weekly.dailyForecasts) { dailyWeather ->
+                            Row (
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = dailyWeather.date,
+                                    modifier = Modifier.weight(1.5f),
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = adaptiveFontSize
+
+                                )
+                                Text(
+                                    text = "${dailyWeather.minTemperature}°C",
+                                    modifier = Modifier.weight(1f),
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = adaptiveFontSize
+                                )
+                                Text(
+                                    text = "${dailyWeather.maxTemperature}°C",
+                                    modifier = Modifier.weight(1f),
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = adaptiveFontSize
+                                )
+                                Text(
+                                    text = dailyWeather.weatherDescription,
+                                    modifier = Modifier.weight(1.5f),
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = adaptiveFontSize
+                                )
+
+                            }
                         }
                     }
-//                    Text(
-//                        text = (
-//                                current.region + "\n" +
-//                                        current.name + "\n" +
-//                                        current.country + "\n" +
-//                                        current.temperature + "°C\n" +
-//                                        current.windSpeed + "km/h"
-//                                ),
-//                        color = MaterialTheme.colorScheme.primary,
-//                        textAlign = TextAlign.Center,
-//                        fontSize = 20.sp
-//                    )
                 }
             }
 
