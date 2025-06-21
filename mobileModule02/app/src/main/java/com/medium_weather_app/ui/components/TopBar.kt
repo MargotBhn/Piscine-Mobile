@@ -1,6 +1,9 @@
 package com.medium_weather_app.ui.components
 
-import android.util.Log
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,12 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
 
@@ -49,7 +54,30 @@ fun TopBar(
     viewModel: WeatherViewModel,
     locationUtils: LocationUtils
 ) {
+    val context = LocalContext.current
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestMultiplePermissions(),
+            onResult = { permissions ->
+                val hasFineLocation = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+                var hasCoarseLocation = false
+                if (!hasFineLocation)
+                    hasCoarseLocation =
+                        permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                val hasAnyLocationPermission = hasFineLocation || hasCoarseLocation
+                if (hasAnyLocationPermission) {
+                    println("Top Bar launcher request location granted")
+                    viewModel.setLocationPermissionGranted(true)
+                    viewModel.setToggleGetGPSLocation()
 
+                } else {
+                    println("Top Bar launchers request location  Location Not Granted")
+                    viewModel.setLocationPermissionGranted(false)
+                    viewModel.setError()
+                    viewModel.setErrorMessage("Location permission is required to get your current location. Please enable location access in your device settings and try again.")
+                    viewModel.finishLoading()
+                }
+            })
 
     TopAppBar(
         title = {
@@ -74,7 +102,23 @@ fun TopBar(
                         viewModel.clearSelectedCity()
                         viewModel.startLoading()
                         viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString())
-                        viewModel.setToggleLocationSearch()
+
+                        val hasPermission = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED ||
+                                ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+
+                        if (!hasPermission) locationUtils.requestLocationPermission(
+                            permissionLauncher
+                        )
+                        else {
+                            viewModel.setLocationPermissionGranted(true)
+                            viewModel.setToggleGetGPSLocation()
+                        }
                     },
 
                     ) {
@@ -143,11 +187,9 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                     expended = false
                     viewModel.clearSelectedCity()
                     focusManager.clearFocus()
-                    if (citiesSelection.value?.isEmpty() == false) {
-                        Log.d("debug", "citiesSelection not empty")
+                    if (citiesSelection.value?.isEmpty() == false)
                         viewModel.setSelectedCity(citiesSelection.value?.first(), null, null)
-                    } else {
-                        Log.d("debug", "citiesSelection empty")
+                    else {
                         viewModel.setErrorMessage("Location not found")
                         viewModel.setError()
                     }

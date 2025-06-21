@@ -1,10 +1,8 @@
 package com.medium_weather_app.viewModels
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medium_weather_app.data.api.ReverseGeocodingApiInstance
-import com.medium_weather_app.data.api.ReverseGeocodingApiService
 import com.medium_weather_app.data.api.SearchApiInstance
 import com.medium_weather_app.data.api.WeatherApiInstance
 import com.medium_weather_app.data.model.City
@@ -17,8 +15,8 @@ import com.medium_weather_app.data.model.HourlyWeather
 import com.medium_weather_app.data.model.ReverseApiResponse
 import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.data.model.TodayWeather
+import com.medium_weather_app.data.model.WeatherCodeMapper
 import com.medium_weather_app.data.model.WeeklyWeather
-import com.weatherapp.data.model.WeatherCodeMapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -32,16 +30,12 @@ class WeatherViewModel : ViewModel() {
         LOCATION_BUTTON
     }
 
-
     // -------------------------------------
     // State declarations (private mutable / public read-only)
     // -------------------------------------
 
     private val _selectedIndex = MutableStateFlow(0)
     val selectedIndex = _selectedIndex.asStateFlow()
-
-//    private val _searchLocation = MutableStateFlow("")
-//    val searchLocation = _searchLocation.asStateFlow()
 
     private val _locationPermissionGranted = MutableStateFlow(false)
     val locationPermissionGranted = _locationPermissionGranted.asStateFlow()
@@ -52,11 +46,8 @@ class WeatherViewModel : ViewModel() {
     private val _lastSearchMethod = MutableStateFlow(SearchMethod.LOCATION_BUTTON.toString())
     val lastSearchMethod = _lastSearchMethod.asStateFlow()
 
-//    private val _locationCoordinates = MutableStateFlow<LocationCoordinates?>(null)
-//    val locationCoordinates = _locationCoordinates.asStateFlow()
-
-    private val _toggleLocationSearch = MutableStateFlow(false)
-    val toggleLocationSearch = _toggleLocationSearch.asStateFlow()
+    private val _toggleGetGPSLocation = MutableStateFlow(false)
+    val toggleGPSLocation = _toggleGetGPSLocation.asStateFlow()
 
     private val _citiesSelection = MutableStateFlow<List<SearchCity>?>(emptyList())
     val citiesSelection = _citiesSelection.asStateFlow()
@@ -86,10 +77,6 @@ class WeatherViewModel : ViewModel() {
         _selectedIndex.value = index
     }
 
-//    fun setSearchLocation(text: String) {
-//        _searchLocation.value = text
-//    }
-
     fun setIsLoading(bool: Boolean) {
         _isLoading.value = bool
     }
@@ -101,13 +88,9 @@ class WeatherViewModel : ViewModel() {
     fun setLocationPermissionGranted(bool: Boolean) {
         _locationPermissionGranted.value = bool
     }
-//
-//    fun setLocationCoordinates(coordinates: LocationCoordinates?){
-//        _locationCoordinates.value = coordinates
-//    }
 
-    fun setToggleLocationSearch() {
-        _toggleLocationSearch.value = !_toggleLocationSearch.value
+    fun setToggleGetGPSLocation() {
+        _toggleGetGPSLocation.value = !_toggleGetGPSLocation.value
     }
 
     fun setSelectedCity(city: SearchCity?, latitude: Double?, longitude: Double?) {
@@ -142,7 +125,6 @@ class WeatherViewModel : ViewModel() {
     fun clearError() {
         _error.value = false
     }
-
 
     fun setErrorMessage(message: String) {
         _errorMessage.value = message
@@ -183,6 +165,7 @@ class WeatherViewModel : ViewModel() {
             } catch (e: Exception) {
                 setError()
                 setErrorMessage("The service connection lost. Please check your internet connection or try later as the free geocoding service may have reached its limits.")
+                println(e.message)
             }
         }
     }
@@ -215,8 +198,16 @@ class WeatherViewModel : ViewModel() {
                 mapToCitySelected(latitude, longitude, response)
             } catch (e: Exception) {
                 finishLoading()
+                println("reverse : ${e.message}")
+                if (e.message?.contains("403") == true)
+                    setErrorMessage(
+                        "Free Reverse Geocoding Service temporarily blocked due to excessive requests." +
+                                "This happens when you make too many location queries or when the free service is overloaded." +
+                                "Please try again in a few minutes."
+                    )
+                else
+                    setErrorMessage("Service unavailable. Please check your internet connection or try again later.")
                 setError()
-                setErrorMessage("The service connection lost. Please check your internet connection or try later")
             }
         }
     }
@@ -227,15 +218,18 @@ class WeatherViewModel : ViewModel() {
         reverseResponse: ReverseApiResponse
     ) {
         _citySelected.value = SearchCity(
-            name = reverseResponse.address.city ?: reverseResponse.address.town
-            ?: reverseResponse.address.suburb ?: "",
+            name = reverseResponse.address.town
+                ?: reverseResponse.address.city
+                ?: reverseResponse.address.suburb
+                ?: reverseResponse.address.village
+                ?: reverseResponse.address.neighbourhood
+                ?: reverseResponse.address.road
+                ?: "",
             country = reverseResponse.address.country,
             region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?: "",
             latitude = latitude,
             longitude = longitude
         )
-
-
     }
 
 
@@ -277,9 +271,7 @@ class WeatherViewModel : ViewModel() {
             region = searchedCity.region,
             country = searchedCity.country,
             temperature = current.temperature2m,
-            weatherCode = current.weatherCode,
             windSpeed = current.windSpeed10m,
-            time = current.time,
             weatherDescription = WeatherCodeMapper.getDescription(current.weatherCode)
         )
     }
@@ -289,16 +281,15 @@ class WeatherViewModel : ViewModel() {
             HourlyWeather(
                 time = time.substring(startIndex = time.length - 5, endIndex = time.length),
                 temperature = hourly.temperature2m[index],
-                weatherCode = hourly.weatherCode[index],
                 windSpeed = hourly.windSpeed10m[index],
                 weatherDescription = WeatherCodeMapper.getDescription(hourly.weatherCode[index])
             )
         }
         return TodayWeather(
-            hourlyForecasts = hourlyForecasts,
             name = searchedCity.name,
             region = searchedCity.region,
-            country = searchedCity.country
+            country = searchedCity.country,
+            hourlyForecasts = hourlyForecasts,
         )
     }
 
@@ -306,7 +297,6 @@ class WeatherViewModel : ViewModel() {
         val dailyForecasts = daily.time.mapIndexed { index, date ->
             DailyWeather(
                 date = date,
-                weatherCode = daily.weatherCode[index],
                 maxTemperature = daily.temperature2mMax[index],
                 minTemperature = daily.temperature2mMin[index],
                 weatherDescription = WeatherCodeMapper.getDescription(daily.weatherCode[index])
@@ -314,10 +304,10 @@ class WeatherViewModel : ViewModel() {
         }
 
         return WeeklyWeather(
-            dailyForecasts = dailyForecasts,
             name = searchedCity.name,
             region = searchedCity.region,
-            country = searchedCity.country
+            country = searchedCity.country,
+            dailyForecasts = dailyForecasts,
         )
     }
 }

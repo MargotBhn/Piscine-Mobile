@@ -1,6 +1,5 @@
 package com.medium_weather_app.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
 import com.medium_weather_app.data.model.ScreenStateEnum
-import com.medium_weather_app.data.model.SearchCity
 import com.medium_weather_app.viewModels.WeatherViewModel
 
 @Composable
@@ -37,7 +34,6 @@ fun CurrentlyScreen(
             }
 
             ScreenStateEnum.ERROR -> {
-                Log.d("debug", "error message curr = ${viewModel.errorMessage}")
                 Text(
                     text = viewModel.getErrorMessage(),
                     color = MaterialTheme.colorScheme.error,
@@ -54,7 +50,9 @@ fun CurrentlyScreen(
                                         current.name + "\n" +
                                         current.country + "\n" +
                                         current.temperature + "°C\n" +
-                                        current.windSpeed + "km/h"
+                                        current.windSpeed + "km/h\n" +
+                                        current.weatherDescription
+
                                 ),
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,

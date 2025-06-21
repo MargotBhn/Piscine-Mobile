@@ -1,6 +1,6 @@
 package com.medium_weather_app.data.model
 
-import android.R
+
 import com.google.gson.annotations.SerializedName
 
 data class WeatherResponse(
@@ -93,16 +93,13 @@ data class CurrentWeather(
     val region: String,
     val country: String,
     val temperature: Double,
-    val weatherCode: Int,
     val weatherDescription: String,
     val windSpeed: Double,
-    val time: String
 )
 
 data class HourlyWeather(
     val time: String,
     val temperature: Double,
-    val weatherCode: Int,
     val weatherDescription: String,
     val windSpeed: Double
 )
@@ -116,7 +113,6 @@ data class TodayWeather(
 
 data class DailyWeather(
     val date: String,
-    val weatherCode: Int,
     val weatherDescription: String,
     val maxTemperature: Double,
     val minTemperature: Double

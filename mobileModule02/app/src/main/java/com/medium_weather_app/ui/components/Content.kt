@@ -1,6 +1,5 @@
 package com.medium_weather_app.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,7 +27,6 @@ import com.medium_weather_app.ui.screens.TodayScreen
 import com.medium_weather_app.ui.screens.WeeklyScreen
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
-import com.weatherapp.data.model.WeatherTabEnum
 
 @Composable
 fun Content(
@@ -37,7 +35,7 @@ fun Content(
     focusManager: FocusManager,
     viewModel: WeatherViewModel,
     locationUtils: LocationUtils,
-    adaptiveFontSize : TextUnit
+    adaptiveFontSize: TextUnit
 ) {
 
     // Create an interaction source instance to prevent interference with other native components (like buttons)
@@ -46,45 +44,32 @@ fun Content(
 
     val isLoading = viewModel.isLoading.collectAsState()
     val lastSearchMethod = viewModel.lastSearchMethod.collectAsState()
-    val locationPermissionGranted = viewModel.locationPermissionGranted.collectAsState()
+    val locationPermissionGranted by viewModel.locationPermissionGranted.collectAsState()
     val citySelected by viewModel.citySelected.collectAsState()
-    val toggleLocationSearch = viewModel.toggleLocationSearch.collectAsState()
     val error = viewModel.error.collectAsState()
+    val toggleGetGPSLocation by viewModel.toggleGPSLocation.collectAsState()
 
     val context = LocalContext.current
 
     LaunchedEffect(citySelected) {
-        Log.d("debug", "Current dans launch effect, citySelected = $citySelected")
         citySelected?.let { city ->
             viewModel.getWeather(city)
         }
     }
 
-    LaunchedEffect(locationPermissionGranted.value, toggleLocationSearch.value) {
+    LaunchedEffect(toggleGetGPSLocation) {
         if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
-            locationPermissionGranted.value
-            // && isLoading.value
-        ) {
-            Log.d("debug", "content, searching location via button")
-            // Permission accordée, récupérer la localisation
+            locationPermissionGranted
+        )
             locationUtils.getGpsCoordinates(context = context, viewModel)
-        }
-    }
-    Log.d("debug", "content inside")
-    if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
-        isLoading.value
-    ) {
-        GetLocation(viewModel, locationUtils)
     }
 
-    Log.d("debug", "citySelected = $citySelected")
     val screenState = when {
         isLoading.value -> ScreenStateEnum.LOADING
         error.value == true -> ScreenStateEnum.ERROR
         citySelected != null -> ScreenStateEnum.SUCCESS_GPS
         else -> ScreenStateEnum.EMPTY
     }
-    Log.d("debut", "screenState = $screenState")
 
     Column(
         verticalArrangement = Arrangement.Center,
@@ -135,34 +120,3 @@ fun Content(
         }
     }
 }
-
-@Composable
-fun GetLocation(viewModel: WeatherViewModel, locationUtils: LocationUtils) {
-    viewModel.startLoading()
-    val locationPermission = requestGeolocation(viewModel, locationUtils)
-    viewModel.setLocationPermissionGranted(locationPermission)
-
-    if (locationPermission)
-        viewModel.setLocationPermissionGranted(true)
-    else {
-        viewModel.setLocationPermissionGranted(false)
-        viewModel.finishLoading()
-    }
-
-
-}
-
-@Composable
-fun requestGeolocation(viewModel: WeatherViewModel, locationUtils: LocationUtils): Boolean {
-    val context = LocalContext.current
-    if (locationUtils.hasLocationPermission(context)) {
-        return true
-    }
-
-    // Check if we should display rationale to user for permission request
-//    locationUtils.showRational(context, viewModel)
-
-    locationUtils.RequestLocationPermission(viewModel)
-    return locationUtils.hasLocationPermission(context)
-}
-

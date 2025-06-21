@@ -1,4 +1,4 @@
-package com.weatherapp.data.model
+package com.medium_weather_app.data.model
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -9,25 +9,25 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 
-enum class WeatherTabEnum (
-    val title : String,
-    val iconSelected : ImageVector,
-    val iconUnselectec : ImageVector
-){
+enum class WeatherTabEnum(
+    val title: String,
+    val iconSelected: ImageVector,
+    val iconUnselected: ImageVector
+) {
     CURRENTLY(
         title = "Currently",
         iconSelected = Icons.Filled.Schedule,
-        iconUnselectec = Icons.Outlined.Schedule
+        iconUnselected = Icons.Outlined.Schedule
     ),
     TODAY(
         title = "Today",
         iconSelected = Icons.Filled.Today,
-        iconUnselectec = Icons.Outlined.Today
+        iconUnselected = Icons.Outlined.Today
     ),
     WEEKLY(
         title = "Weekly",
         iconSelected = Icons.Filled.DateRange,
-        iconUnselectec = Icons.Outlined.DateRange
+        iconUnselected = Icons.Outlined.DateRange
     )
 }
 

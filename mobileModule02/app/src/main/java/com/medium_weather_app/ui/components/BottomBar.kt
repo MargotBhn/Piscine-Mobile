@@ -21,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.weatherapp.data.model.WeatherTabEnum
 import com.medium_weather_app.viewModels.WeatherViewModel
+import com.medium_weather_app.data.model.WeatherTabEnum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +69,7 @@ fun BottomBar(
 
                         )
                         Icon(
-                            imageVector = if (index == selectedIndex) dayTab.iconSelected else dayTab.iconUnselectec,
+                            imageVector = if (index == selectedIndex) dayTab.iconSelected else dayTab.iconUnselected,
                             contentDescription = dayTab.title,
                             tint = MaterialTheme.colorScheme.primary
                         )
