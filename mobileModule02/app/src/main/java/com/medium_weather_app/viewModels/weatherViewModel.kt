@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 
 class WeatherViewModel : ViewModel() {
 
+
+
     // enum to know from which input user wants to access weather
     enum class SearchMethod {
         TEXT_INPUT,
@@ -72,8 +74,10 @@ class WeatherViewModel : ViewModel() {
 
     private val _weeklyWeather = MutableStateFlow<WeeklyWeather?>(null)
     val weeklyWeather = _weeklyWeather.asStateFlow()
+
+
     // -------------------------------------
-    //              SETTERS
+    //              SETTERS - GETTERS
     // -------------------------------------
 
     fun setSelectedIndex(index: Int) {
@@ -252,6 +256,7 @@ class WeatherViewModel : ViewModel() {
     fun getWeather(searchedCity: SearchCity) {
         viewModelScope.launch {
             try {
+                clearCitiesSelection()
                 clearErrorMessage()
                 clearError()
                 val response = WeatherApiInstance.api.getWeather(

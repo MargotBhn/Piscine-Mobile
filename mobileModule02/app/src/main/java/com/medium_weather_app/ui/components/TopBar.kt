@@ -250,7 +250,6 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
             }
         }
     }
-
 }
 
 

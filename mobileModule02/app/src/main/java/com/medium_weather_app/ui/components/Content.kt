@@ -63,9 +63,12 @@ fun Content(
     LaunchedEffect(toggleGetGPSLocation) {
         if (lastSearchMethod == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
             locationPermissionGranted
-        )
+        ) {
             locationUtils.getGpsCoordinates(context = context, viewModel)
+        }
     }
+
+
 
     val screenState = when {
         isLoading -> ScreenStateEnum.LOADING
