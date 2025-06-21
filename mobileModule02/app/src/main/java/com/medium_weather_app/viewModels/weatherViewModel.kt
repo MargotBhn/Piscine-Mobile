@@ -235,6 +235,7 @@ class WeatherViewModel : ViewModel() {
                 ?: reverseResponse.address.village
                 ?: reverseResponse.address.neighbourhood
                 ?: reverseResponse.address.road
+                ?: reverseResponse.address.county
                 ?: "",
             country = reverseResponse.address.country,
             region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?: "",

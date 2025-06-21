@@ -29,6 +29,7 @@ data class Address(
     val neighbourhood: String?,
     val village: String?,
     val road: String?,
+    val county: String?,
     val suburb: String?,
     val town: String?,
     val city: String?,
