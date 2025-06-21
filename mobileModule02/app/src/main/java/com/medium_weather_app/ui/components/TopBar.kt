@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.medium_weather_app.utils.LocationUtils
 import com.medium_weather_app.viewModels.WeatherViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,12 +67,10 @@ fun TopBar(
                         permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
                 val hasAnyLocationPermission = hasFineLocation || hasCoarseLocation
                 if (hasAnyLocationPermission) {
-                    println("Top Bar launcher request location granted")
                     viewModel.setLocationPermissionGranted(true)
                     viewModel.setToggleGetGPSLocation()
 
                 } else {
-                    println("Top Bar launchers request location  Location Not Granted")
                     viewModel.setLocationPermissionGranted(false)
                     viewModel.setError()
                     viewModel.setErrorMessage("Location permission is required to get your current location. Please enable location access in your device settings and try again.")
@@ -98,6 +97,7 @@ fun TopBar(
 
                 IconButton(
                     onClick = {
+                        viewModel.clearError()
                         focusManager.clearFocus()
                         viewModel.clearSelectedCity()
                         viewModel.startLoading()
@@ -187,13 +187,16 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                     expended = false
                     viewModel.clearSelectedCity()
                     focusManager.clearFocus()
-                    if (citiesSelection.value?.isEmpty() == false)
+                    if (citiesSelection.value?.isEmpty() == false) {
                         viewModel.setSelectedCity(citiesSelection.value?.first(), null, null)
-                    else {
-                        viewModel.setErrorMessage("Location not found")
-                        viewModel.setError()
+                        viewModel.clearError()
+                    } else {
+                        viewModel.clearError()
+                        kotlinx.coroutines.MainScope().launch {
+                            kotlinx.coroutines.delay(2)
+                            viewModel.setError()
+                        }
                     }
-                    focusManager.clearFocus()
                 }
             ),
 
@@ -233,7 +236,9 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                             })
                         },
                         onClick = {
+                            viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
                             expended = false
+                            viewModel.clearError()
                             viewModel.clearSelectedCity()
                             enteredText = city.name
                             focusManager.clearFocus()

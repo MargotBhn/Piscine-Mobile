@@ -55,6 +55,9 @@ class WeatherViewModel : ViewModel() {
     private val _citySelected = MutableStateFlow<SearchCity?>(null)
     val citySelected = _citySelected.asStateFlow()
 
+    private val _getWeather = MutableStateFlow(false)
+    val getWeather = _getWeather.asStateFlow()
+
     private val _error = MutableStateFlow(false)
     val error = _error.asStateFlow()
 
@@ -103,6 +106,7 @@ class WeatherViewModel : ViewModel() {
                 latitude = city.latitude,
                 longitude = city.longitude
             )
+            setGetWeather(true)
             clearError()
         } else if (latitude != null && longitude != null) {
             clearSelectedCity()
@@ -116,6 +120,10 @@ class WeatherViewModel : ViewModel() {
 
     fun clearSelectedCity() {
         _citySelected.value = null
+    }
+
+    fun setGetWeather(bool: Boolean){
+        _getWeather.value = bool
     }
 
     fun setError() {
@@ -157,15 +165,14 @@ class WeatherViewModel : ViewModel() {
     fun fetchSearchCities(enteredText: String) {
         viewModelScope.launch {
             try {
-                clearErrorMessage()
                 val response = SearchApiInstance.api.searchCities(enteredText)
                 val cities = response.results ?: emptyList()
+                if (cities.isEmpty())
+                    setErrorMessage("Could not find any result for the supplied address")
                 _citiesSelection.value = mapToSearchCities(cities)
-                clearError()
             } catch (e: Exception) {
-                setError()
-                setErrorMessage("The service connection lost. Please check your internet connection or try later as the free geocoding service may have reached its limits.")
-                println(e.message)
+                setErrorMessage("The service connection lost. Please check your internet connection.")
+                println("Error on Search api ${e.message}")
             }
         }
     }
@@ -195,16 +202,20 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon = longitude
                 )
+                setGetWeather(true)
                 mapToCitySelected(latitude, longitude, response)
             } catch (e: Exception) {
                 finishLoading()
-                println("reverse : ${e.message}")
+                println("Error on reverse api: ${e.message}")
+
                 if (e.message?.contains("403") == true)
                     setErrorMessage(
                         "Free Reverse Geocoding Service temporarily blocked due to excessive requests." +
                                 "This happens when you make too many location queries or when the free service is overloaded." +
                                 "Please try again in a few minutes."
                     )
+                else if (e.message?.contains(("null object reference")) == true)
+                    setErrorMessage("Could not find any result for the supplied coordinates")
                 else
                     setErrorMessage("Service unavailable. Please check your internet connection or try again later.")
                 setError()
@@ -255,12 +266,14 @@ class WeatherViewModel : ViewModel() {
                 _todayWeather.value = todayWeather
                 _weeklyWeather.value = weeklyWeather
                 finishLoading()
+                setGetWeather(false)
 
             } catch (e: Exception) {
                 setError()
                 setErrorMessage("Unable to retrieve weather data. Please check your internet connection.")
                 println("Error on Weather API : ${e.message}")
                 finishLoading()
+                setGetWeather(false)
             }
         }
     }

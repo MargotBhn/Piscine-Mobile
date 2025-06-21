@@ -42,31 +42,34 @@ fun Content(
     val interactionSource = remember { MutableInteractionSource() }
 
 
-    val isLoading = viewModel.isLoading.collectAsState()
-    val lastSearchMethod = viewModel.lastSearchMethod.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val lastSearchMethod by viewModel.lastSearchMethod.collectAsState()
     val locationPermissionGranted by viewModel.locationPermissionGranted.collectAsState()
     val citySelected by viewModel.citySelected.collectAsState()
-    val error = viewModel.error.collectAsState()
+    val error by viewModel.error.collectAsState()
     val toggleGetGPSLocation by viewModel.toggleGPSLocation.collectAsState()
+    val getWeather by viewModel.getWeather.collectAsState()
 
     val context = LocalContext.current
 
     LaunchedEffect(citySelected) {
-        citySelected?.let { city ->
-            viewModel.getWeather(city)
+        if (getWeather) {
+            citySelected?.let { city ->
+                viewModel.getWeather(city)
+            }
         }
     }
 
     LaunchedEffect(toggleGetGPSLocation) {
-        if (lastSearchMethod.value == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
+        if (lastSearchMethod == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
             locationPermissionGranted
         )
             locationUtils.getGpsCoordinates(context = context, viewModel)
     }
 
     val screenState = when {
-        isLoading.value -> ScreenStateEnum.LOADING
-        error.value == true -> ScreenStateEnum.ERROR
+        isLoading -> ScreenStateEnum.LOADING
+        error == true -> ScreenStateEnum.ERROR
         citySelected != null -> ScreenStateEnum.SUCCESS_GPS
         else -> ScreenStateEnum.EMPTY
     }

@@ -15,7 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +66,7 @@ fun WeatherApp() {
     val screenHeight = configuration.screenHeightDp
     val adaptiveFontSize = (minOf(screenWidth, screenHeight) / 25).sp
 
-    var shouldRequestOnStartup by remember { mutableStateOf(true) }
+    var shouldRequestOnStartup by rememberSaveable { mutableStateOf(true) }
 
     // This effect animates to the selected tab when a button is clicked
     LaunchedEffect(selectedIndex) {
@@ -103,7 +103,6 @@ fun WeatherApp() {
                     )
                     viewModel.finishLoading()
                 }
-                shouldRequestOnStartup = false
             })
 
     LaunchedEffect(Unit) {
@@ -116,11 +115,13 @@ fun WeatherApp() {
                     Manifest.permission.ACCESS_FINE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
 
-        if (!hasPermission && shouldRequestOnStartup)
-            locationUtils.requestLocationPermission(permissionLauncher)
-        else
-            viewModel.setLocationPermissionGranted(true)
-
+        if (shouldRequestOnStartup) {
+            if (!hasPermission)
+                locationUtils.requestLocationPermission(permissionLauncher)
+            else
+                viewModel.setLocationPermissionGranted(true)
+            shouldRequestOnStartup = false
+        }
     }
 
     Scaffold(
