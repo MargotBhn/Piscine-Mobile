@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -124,21 +125,23 @@ fun WeatherApp() {
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.weather_background_svg__4_),
+            painter = painterResource(id = R.drawable.weatherl_background),
             contentDescription = "Background",
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
         Scaffold(
+            containerColor = Color.Transparent,
             topBar = {
                 TopBar(
                     focusManager = focusManager,
                     viewModel = viewModel,
-                    locationUtils = locationUtils
+                    locationUtils = locationUtils,
+                    adaptiveFontSize = adaptiveFontSize
                 )
             }, bottomBar = {
                 BottomBar(
-                    adaptiveFontSize,
+                    adaptiveFontSize = adaptiveFontSize,
                     viewModel = viewModel
                 )
             }) { contentPadding ->

@@ -18,11 +18,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.advanced_weather_app.viewModels.WeatherViewModel
 import com.advanced_weather_app.data.model.WeatherTabEnum
+import com.advanced_weather_app.viewModels.WeatherViewModel
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +35,7 @@ fun BottomBar(
 
     val selectedIndex by viewModel.selectedIndex.collectAsState()
     BottomAppBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = Color.Transparent
     ) {
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
@@ -46,8 +48,10 @@ fun BottomBar(
                     },
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (index != selectedIndex) MaterialTheme.colorScheme.surfaceContainer
-                        else MaterialTheme.colorScheme.background
+//                        containerColor = if (index != selectedIndex) MaterialTheme.colorScheme.surfaceContainer
+//                        else MaterialTheme.colorScheme.background
+                        containerColor = if (index != selectedIndex) Color(0xFFFFF8E1)
+                            else Color(0xFFFFF9C4)
                     ),
                     modifier = Modifier
                         .weight(1f)

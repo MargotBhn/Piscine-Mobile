@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import com.advanced_weather_app.data.model.ScreenStateEnum
@@ -54,7 +55,7 @@ fun CurrentlyScreen(
                                         current.weatherDescription
 
                                 ),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = Color(0xFF2D3748),
                         textAlign = TextAlign.Center,
                         fontSize = adaptiveFontSize
                     )

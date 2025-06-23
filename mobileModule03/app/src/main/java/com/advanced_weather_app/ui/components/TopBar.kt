@@ -42,6 +42,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.advanced_weather_app.utils.LocationUtils
@@ -53,7 +54,8 @@ import kotlinx.coroutines.launch
 fun TopBar(
     focusManager: FocusManager,
     viewModel: WeatherViewModel,
-    locationUtils: LocationUtils
+    locationUtils: LocationUtils,
+    adaptiveFontSize: TextUnit
 ) {
     val context = LocalContext.current
     val permissionLauncher =
@@ -89,7 +91,8 @@ fun TopBar(
                 ResearchBar(
                     focusManager = focusManager,
                     viewModel = viewModel,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    adaptiveFontSize = adaptiveFontSize
                 )
                 // -------------------------------------
                 //              GEOLOCATION BUTTON
@@ -135,7 +138,7 @@ fun TopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = Color.Transparent
 
         )
     )
@@ -143,7 +146,12 @@ fun TopBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifier: Modifier) {
+fun ResearchBar(
+    focusManager: FocusManager,
+    viewModel: WeatherViewModel,
+    modifier: Modifier,
+    adaptiveFontSize: TextUnit
+) {
     var enteredText by rememberSaveable { mutableStateOf("") }
     var expended by rememberSaveable { mutableStateOf(false) }
 
@@ -224,14 +232,15 @@ fun ResearchBar(focusManager: FocusManager, viewModel: WeatherViewModel, modifie
                             Text(text = buildAnnotatedString {
                                 withStyle(
                                     style = SpanStyle(
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFF4A5568),
+                                        fontSize = adaptiveFontSize * 1.2
                                     )
                                 )
                                 {
                                     append(city.name)
                                 }
-                                withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.secondary))
+                                withStyle(style = SpanStyle(color = Color(0xFF4A5568), fontSize = adaptiveFontSize))
                                 { append(" ${city.region}, ${city.country}") }
                             })
                         },

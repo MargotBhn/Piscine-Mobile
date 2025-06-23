@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.advanced_weather_app.data.model.ScreenStateEnum
 import com.advanced_weather_app.viewModels.WeatherViewModel
+import androidx.compose.ui.graphics.Color
+
 
 
 @Composable

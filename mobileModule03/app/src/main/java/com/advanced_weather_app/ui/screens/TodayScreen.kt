@@ -17,11 +17,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.advanced_weather_app.data.model.ScreenStateEnum
 import com.advanced_weather_app.viewModels.WeatherViewModel
+
 
 @Composable
 fun TodayScreen(
@@ -65,7 +67,7 @@ fun TodayScreen(
                                                 today.country
                                         ),
                                 textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = Color(0xFF4A5568),
                                 fontSize = adaptiveFontSize,
                             )
                         }
@@ -80,7 +82,7 @@ fun TodayScreen(
                                     text = hourlyWeather.time,
                                     modifier = Modifier.weight(1f),
                                     textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = Color(0xFF4A5568),
                                     fontSize = adaptiveFontSize
 
                                 )
@@ -88,21 +90,21 @@ fun TodayScreen(
                                     text = "${hourlyWeather.temperature}°C",
                                     modifier = Modifier.weight(1f),
                                     textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = Color(0xFF4A5568),
                                     fontSize = adaptiveFontSize
                                 )
                                 Text(
                                     text = "${hourlyWeather.windSpeed} km/h",
                                     modifier = Modifier.weight(1.5f),
                                     textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = Color(0xFF4A5568),
                                     fontSize = adaptiveFontSize
                                 )
                                 Text(
                                     text = hourlyWeather.weatherDescription,
                                     modifier = Modifier.weight(2f),
                                     textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = Color(0xFF4A5568),
                                     fontSize = adaptiveFontSize
                                 )
 
