@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,13 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.advanced_weather_app.data.model.HourlyWeather
 import com.advanced_weather_app.data.model.ScreenStateEnum
 import com.advanced_weather_app.viewModels.WeatherViewModel
 
@@ -105,7 +101,7 @@ fun TodayScreen(
                             )
                         }
 
-                        CustomLineChart(today.hourlyForecasts)
+//                        CustomLineChart(today.hourlyForecasts)
 
 //                        item {
 //                            Text(
@@ -172,34 +168,4 @@ fun TodayScreen(
     }
 }
 
-@Composable
-fun CustomLineChart(
-    hourlyForecasts: List<HourlyWeather>,
-    modifier: Modifier = Modifier
-) {
-    androidx.compose.foundation.Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(200.dp)
-            .padding(16.dp)
-    ) {
-        val path = Path()
-        val temperatures = hourlyForecasts.map { it.temperature.toFloat() }
-        val maxTemp = temperatures.maxOrNull() ?: 0f
-        val minTemp = temperatures.minOrNull() ?: 0f
-        val range = maxTemp - minTemp
 
-        temperatures.forEachIndexed { index, temp ->
-            val x = (index.toFloat() / (temperatures.size - 1)) * size.width
-            val y = size.height - ((temp - minTemp) / range) * size.height
-
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-
-        drawPath(
-            path = path,
-            color = Color.Blue,
-            style = Stroke(width = 4.dp.toPx())
-        )
-    }
-}
