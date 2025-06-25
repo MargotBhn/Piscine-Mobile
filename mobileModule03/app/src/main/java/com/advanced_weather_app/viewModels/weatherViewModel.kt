@@ -253,6 +253,7 @@ class WeatherViewModel : ViewModel() {
     //              Weather API
     // -------------------------------------
 
+
     fun getWeather(searchedCity: SearchCity) {
         viewModelScope.launch {
             try {
@@ -291,7 +292,8 @@ class WeatherViewModel : ViewModel() {
             country = searchedCity.country,
             temperature = current.temperature2m,
             windSpeed = current.windSpeed10m,
-            weatherDescription = WeatherCodeMapper.getDescription(current.weatherCode)
+            weatherDescription = WeatherCodeMapper.getDescription(current.weatherCode),
+            weatherCode = current.weatherCode
         )
     }
 
@@ -301,7 +303,8 @@ class WeatherViewModel : ViewModel() {
                 time = time.substring(startIndex = time.length - 5, endIndex = time.length),
                 temperature = hourly.temperature2m[index],
                 windSpeed = hourly.windSpeed10m[index],
-                weatherDescription = WeatherCodeMapper.getDescription(hourly.weatherCode[index])
+                weatherDescription = WeatherCodeMapper.getDescription(hourly.weatherCode[index]),
+                weatherCode = hourly.weatherCode[index]
             )
         }
         return TodayWeather(
@@ -318,7 +321,8 @@ class WeatherViewModel : ViewModel() {
                 date = date,
                 maxTemperature = daily.temperature2mMax[index],
                 minTemperature = daily.temperature2mMin[index],
-                weatherDescription = WeatherCodeMapper.getDescription(daily.weatherCode[index])
+                weatherDescription = WeatherCodeMapper.getDescription(daily.weatherCode[index]),
+                weatherCode = daily.weatherCode[index]
             )
         }
 

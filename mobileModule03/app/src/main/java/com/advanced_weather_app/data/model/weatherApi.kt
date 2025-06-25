@@ -95,13 +95,15 @@ data class CurrentWeather(
     val temperature: Double,
     val weatherDescription: String,
     val windSpeed: Double,
+    val weatherCode: Int
 )
 
 data class HourlyWeather(
     val time: String,
     val temperature: Double,
     val weatherDescription: String,
-    val windSpeed: Double
+    val windSpeed: Double,
+    val weatherCode: Int
 )
 
 data class TodayWeather(
@@ -115,7 +117,8 @@ data class DailyWeather(
     val date: String,
     val weatherDescription: String,
     val maxTemperature: Double,
-    val minTemperature: Double
+    val minTemperature: Double,
+    val weatherCode: Int
 )
 
 data class WeeklyWeather(
