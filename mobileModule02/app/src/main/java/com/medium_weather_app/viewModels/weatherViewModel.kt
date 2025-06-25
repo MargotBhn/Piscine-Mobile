@@ -233,16 +233,17 @@ class WeatherViewModel : ViewModel() {
         reverseResponse: ReverseApiResponse
     ) {
         _citySelected.value = SearchCity(
-            name = reverseResponse.address.town
-                ?: reverseResponse.address.city
-                ?: reverseResponse.address.suburb
+            name = reverseResponse.address.city
+                ?: reverseResponse.address.town
                 ?: reverseResponse.address.village
+                ?: reverseResponse.address.county
                 ?: reverseResponse.address.neighbourhood
                 ?: reverseResponse.address.road
-                ?: reverseResponse.address.county
                 ?: "",
             country = reverseResponse.address.country,
-            region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?: "",
+            region = reverseResponse.address.state
+                ?: reverseResponse.address.stateDistrict
+                ?: reverseResponse.address.suburb ?: "",
             latitude = latitude,
             longitude = longitude
         )

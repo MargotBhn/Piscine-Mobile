@@ -7,7 +7,7 @@
       </SelectionState>
       <SelectionState runConfigName="medium_weather_app.app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-06-21T11:59:07.163439500Z">
+        <DropdownSelection timestamp="2025-06-23T15:00:54.932866600Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\bihan\.android\avd\Medium_Phone.avd" />
