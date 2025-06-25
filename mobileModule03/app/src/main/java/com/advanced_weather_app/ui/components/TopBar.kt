@@ -240,7 +240,13 @@ fun ResearchBar(
                                 {
                                     append(city.name)
                                 }
-                                withStyle(style = SpanStyle(color = Color(0xFF4A5568), fontSize = adaptiveFontSize))
+                                withStyle(
+                                    style = SpanStyle
+                                        (
+                                        color = Color(0xFF4A5568),
+                                        fontSize = adaptiveFontSize
+                                    )
+                                )
                                 { append(" ${city.region}, ${city.country}") }
                             })
                         },

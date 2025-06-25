@@ -25,7 +25,6 @@ import kotlinx.coroutines.launch
 class WeatherViewModel : ViewModel() {
 
 
-
     // enum to know from which input user wants to access weather
     enum class SearchMethod {
         TEXT_INPUT,
@@ -126,7 +125,7 @@ class WeatherViewModel : ViewModel() {
         _citySelected.value = null
     }
 
-    fun setGetWeather(bool: Boolean){
+    fun setGetWeather(bool: Boolean) {
         _getWeather.value = bool
     }
 
@@ -206,8 +205,11 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon = longitude
                 )
+                println(latitude)
+                println(longitude)
                 setGetWeather(true)
                 mapToCitySelected(latitude, longitude, response)
+                println(response)
             } catch (e: Exception) {
                 finishLoading()
                 println("Error on reverse api: ${e.message}")
@@ -233,16 +235,17 @@ class WeatherViewModel : ViewModel() {
         reverseResponse: ReverseApiResponse
     ) {
         _citySelected.value = SearchCity(
-            name = reverseResponse.address.town
-                ?: reverseResponse.address.city
-                ?: reverseResponse.address.suburb
+            name = reverseResponse.address.city
+                ?: reverseResponse.address.town
                 ?: reverseResponse.address.village
+                ?: reverseResponse.address.county
                 ?: reverseResponse.address.neighbourhood
                 ?: reverseResponse.address.road
-                ?: reverseResponse.address.county
                 ?: "",
             country = reverseResponse.address.country,
-            region = reverseResponse.address.state ?: reverseResponse.address.stateDistrict ?: "",
+            region = reverseResponse.address.state
+                ?: reverseResponse.address.stateDistrict
+                ?: reverseResponse.address.suburb ?: "",
             latitude = latitude,
             longitude = longitude
         )
