@@ -61,6 +61,5 @@ dependencies {
     implementation (libs.play.services.location)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-    implementation(libs.vico.compose)
-    implementation(libs.vico.compose.m3)
+    implementation ("com.github.PhilJay:MPAndroidChart:v3.1.0")
 }

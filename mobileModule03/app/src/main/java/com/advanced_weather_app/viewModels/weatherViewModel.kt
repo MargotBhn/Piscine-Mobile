@@ -205,11 +205,9 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon = longitude
                 )
-                println(latitude)
-                println(longitude)
                 setGetWeather(true)
                 mapToCitySelected(latitude, longitude, response)
-                println(response)
+                println("RESPONSE = $response")
             } catch (e: Exception) {
                 finishLoading()
                 println("Error on reverse api: ${e.message}")

@@ -124,77 +124,77 @@ object WeatherCodeMapper {
                     painterResource(R.drawable.clearday),
                     contentDescription = "Sunny",
                     modifier = modifier,
-                    tint = Color.Yellow
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "partlyCloudy" -> Icon(
                     painterResource(R.drawable.partlycloud),
                     contentDescription = "Partly Cloudy",
                     modifier = modifier,
-                    tint = Color.White
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "overcast" -> Icon(
                     painterResource(R.drawable.cloud),
                     contentDescription = "Overcast",
                     modifier = modifier,
-                    tint = Color.White
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "fog" -> Icon(
                     painterResource(R.drawable.foggy),
                     contentDescription = "Foggy",
                     modifier = modifier,
-                    tint = Color.White
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "rainyLight" -> Icon(
                     painterResource(R.drawable.rainy_light),
                     contentDescription = "Rainy Light",
                     modifier = modifier,
-                    tint = Color.Blue
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "rain" -> Icon(
                     painterResource(R.drawable.rainy),
                     contentDescription = "Rain",
                     modifier = modifier,
-                    tint = Color.Blue
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "heavyRain" -> Icon(
                     painterResource(R.drawable.heavyrain),
                     contentDescription = "heavyRain",
                     modifier = modifier,
-                    tint = Color.Blue
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "snow" -> Icon(
                     painterResource(R.drawable.snowy),
                     contentDescription = "snowy",
                     modifier = modifier,
-                    tint = Color.White
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "snowHeavy" -> Icon(
                     painterResource(R.drawable.snowing_heavy),
                     contentDescription = "heavy Snow",
                     modifier = modifier,
-                    tint = Color.White
+                    tint = Color(0xFFFF8A65)
                 )
 
                 "thunderstorm" -> Icon(
                     painterResource(R.drawable.thunderstormy),
                     contentDescription = "heavyRain",
                     modifier = modifier,
-                    tint = Color.Gray
+                    tint = Color(0xFFFF8A65)
                 )
 
                 else -> Icon(
                     painterResource(R.drawable.partlycloud),
                     contentDescription = "Partly Cloudy",
                     modifier = modifier,
-                    tint = Color.Yellow
+                    tint = Color(0xFFFF8A65)
                 )
             }
         }
