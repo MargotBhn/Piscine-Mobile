@@ -252,6 +252,7 @@ fun TemperatureLineChart(
                             }
                         }
                     }
+                    axisRight.isEnabled = false
                 }
             },
             update = { chart ->

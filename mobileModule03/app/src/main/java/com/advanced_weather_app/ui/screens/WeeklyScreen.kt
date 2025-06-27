@@ -255,6 +255,8 @@ fun WeeklyTemperatureChart(
                         }
                     }
 
+                    axisRight.isEnabled = false
+
                     legend.apply {
                         isEnabled = true
                         textColor = "#2D3748".toColorInt()
@@ -276,9 +278,12 @@ fun WeeklyTemperatureChart(
                     setDrawValues(true)
                     valueTextColor = "#2D3748".toColorInt()
                     valueTextSize = adaptiveFontSize.value
+                    var index = 0
                     valueFormatter = object : ValueFormatter() {
                         override fun getFormattedValue(value: Float): String {
-                            return "${value.toInt()}°C"
+                            val result = if (index == 0) "" else "${value.toInt()}°C"
+                            index++
+                            return result
                         }
                     }
                 }
@@ -292,9 +297,12 @@ fun WeeklyTemperatureChart(
                     setDrawValues(true)
                     valueTextColor = "#2D3748".toColorInt()
                     valueTextSize = adaptiveFontSize.value
+                    var index = 0
                     valueFormatter = object : ValueFormatter() {
                         override fun getFormattedValue(value: Float): String {
-                            return "${value.toInt()}°C"
+                            val result = if (index == 0) "" else "${value.toInt()}°C"
+                            index++
+                            return result
                         }
                     }
                 }
