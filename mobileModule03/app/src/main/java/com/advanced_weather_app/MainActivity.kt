@@ -98,6 +98,7 @@ fun WeatherApp() {
                 val hasAnyLocationPermission = hasFineLocation || hasCoarseLocation
                 if (hasAnyLocationPermission) {
                     viewModel.setLocationPermissionGranted(true)
+                    viewModel.setSearchGPSLocation(true)
                     viewModel.setToggleGetGPSLocation()
                 } else {
                     viewModel.setLocationPermissionGranted(false)

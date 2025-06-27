@@ -74,6 +74,9 @@ class WeatherViewModel : ViewModel() {
     private val _weeklyWeather = MutableStateFlow<WeeklyWeather?>(null)
     val weeklyWeather = _weeklyWeather.asStateFlow()
 
+    private val _searchGPSLocation = MutableStateFlow(true)
+    val searchGPSLocation = _searchGPSLocation.asStateFlow()
+
 
     // -------------------------------------
     //              SETTERS - GETTERS
@@ -159,6 +162,10 @@ class WeatherViewModel : ViewModel() {
 
     fun finishLoading() {
         setIsLoading(false)
+    }
+
+    fun setSearchGPSLocation(bool: Boolean){
+        _searchGPSLocation.value = bool
     }
 
     // -------------------------------------
@@ -258,7 +265,7 @@ class WeatherViewModel : ViewModel() {
     fun getWeather(searchedCity: SearchCity) {
         viewModelScope.launch {
             try {
-                clearCitiesSelection()
+//                clearCitiesSelection()
                 clearErrorMessage()
                 clearError()
                 val response = WeatherApiInstance.api.getWeather(
@@ -277,6 +284,7 @@ class WeatherViewModel : ViewModel() {
                 setGetWeather(false)
 
             } catch (e: Exception) {
+                clearCitiesSelection()
                 setError()
                 setErrorMessage("Unable to retrieve weather data. Please check your internet connection.")
                 println("Error on Weather API : ${e.message}")

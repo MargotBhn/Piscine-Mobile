@@ -47,6 +47,7 @@ fun Content(
     val error by viewModel.error.collectAsState()
     val toggleGetGPSLocation by viewModel.toggleGPSLocation.collectAsState()
     val getWeather by viewModel.getWeather.collectAsState()
+    val searchGPSLocation by viewModel.searchGPSLocation.collectAsState()
 
     val context = LocalContext.current
 
@@ -59,10 +60,11 @@ fun Content(
     }
 
     LaunchedEffect(toggleGetGPSLocation) {
-        if (lastSearchMethod == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
+        if (searchGPSLocation && lastSearchMethod == WeatherViewModel.SearchMethod.LOCATION_BUTTON.toString() &&
             locationPermissionGranted
         ) {
             locationUtils.getGpsCoordinates(context = context, viewModel)
+            viewModel.setSearchGPSLocation(false)
         }
     }
 

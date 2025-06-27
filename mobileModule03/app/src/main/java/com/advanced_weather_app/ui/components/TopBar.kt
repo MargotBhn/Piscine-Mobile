@@ -120,6 +120,7 @@ fun TopBar(
                         )
                         else {
                             viewModel.setLocationPermissionGranted(true)
+                            viewModel.setSearchGPSLocation(true)
                             viewModel.setToggleGetGPSLocation()
                         }
                     },
@@ -191,19 +192,22 @@ fun ResearchBar(
             ),
             keyboardActions = KeyboardActions(
                 onSearch = {
+                    println("on search : ${citiesSelection.value}")
                     viewModel.setLastSearchMethod(WeatherViewModel.SearchMethod.TEXT_INPUT.toString())
                     expended = false
-                    viewModel.clearSelectedCity()
+//                    viewModel.clearSelectedCity()
                     focusManager.clearFocus()
                     if (citiesSelection.value?.isEmpty() == false) {
                         viewModel.setSelectedCity(citiesSelection.value?.first(), null, null)
                         viewModel.clearError()
+                        enteredText = ""
                     } else {
                         viewModel.clearError()
                         kotlinx.coroutines.MainScope().launch {
                             kotlinx.coroutines.delay(2)
                             viewModel.setError()
                         }
+
                     }
                 }
             ),
@@ -255,7 +259,8 @@ fun ResearchBar(
                             expended = false
                             viewModel.clearError()
                             viewModel.clearSelectedCity()
-                            enteredText = city.name
+                            enteredText = ""
+//                          enteredText = city.name
                             focusManager.clearFocus()
                             viewModel.setSelectedCity(city, null, null)
                         }
