@@ -6,8 +6,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class DiaryViewModel : ViewModel(){
+
+    enum class screens : {
+        LOGIN_BUTON,
+        LOGIN_CHOICE,
+        DIARY
+    }
+
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn = _isLoggedIn.asStateFlow()
+
+    private val _screen = MutableStateFlow<screens>(screens.LOGIN_BUTON)
+    val ScreenValue = _screen.asStateFlow()
 
     // -------------------------------------
     //              SETTERS - GETTERS
@@ -17,11 +27,18 @@ class DiaryViewModel : ViewModel(){
         _isLoggedIn.value = boolean
     }
 
+    fun setScreenState(screen : screens){
+        _screen.value = screen
+    }
+
     // -------------------------------------
     //             Login
     // -------------------------------------
 
     fun onClickLogin (){
-        Log.d("login", "login clicked")
+        if (_isLoggedIn.value) setScreenState(screens.DIARY)
+        else{
+            setScreenState(screens.LOGIN_CHOICE)
+        }
     }
 }
