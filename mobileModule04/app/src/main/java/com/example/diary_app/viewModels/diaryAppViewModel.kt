@@ -17,7 +17,7 @@ class DiaryViewModel : ViewModel(){
     val isLoggedIn = _isLoggedIn.asStateFlow()
 
     private val _screen = MutableStateFlow<Screens>(Screens.LOGIN_BUTTON)
-    val ScreenValue = _screen.asStateFlow()
+    val screenValue = _screen.asStateFlow()
 
     // -------------------------------------
     //              SETTERS - GETTERS

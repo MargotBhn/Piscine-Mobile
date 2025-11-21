@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 fun DiaryApp() {
 
     val viewModel: DiaryViewModel = viewModel()
-    val screen = viewModel.ScreenValue.collectAsState()
+    val screen = viewModel.screenValue.collectAsState()
 
 
     if (screen.value === DiaryViewModel.Screens.LOGIN_BUTTON){
