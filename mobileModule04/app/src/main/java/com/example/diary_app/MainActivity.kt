@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.diary_app.ui.theme.Diary_appTheme
 import com.example.diary_app.viewModels.DiaryViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,9 +33,12 @@ class MainActivity : ComponentActivity() {
 fun DiaryApp() {
 
     val viewModel: DiaryViewModel = viewModel()
-    val screen = viewModel.screenValue.collectAsState()
+    val screen = viewModel.screenValue.collectAsStateWithLifecycle()
+    val user by viewModel.user.collectAsStateWithLifecycle()
 
-
+    if (user !== ""){
+        viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
+    }
     if (screen.value === DiaryViewModel.Screens.LOGIN_BUTTON){
         LoginButton(viewModel = viewModel)
     }
