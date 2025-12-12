@@ -36,9 +36,9 @@ fun DiaryApp() {
     val screen = viewModel.screenValue.collectAsStateWithLifecycle()
     val user by viewModel.user.collectAsStateWithLifecycle()
 
-    if (user !== ""){
-        viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
-    }
+//    if (user !== ""){
+//        viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
+//    }
     if (screen.value === DiaryViewModel.Screens.LOGIN_BUTTON){
         LoginButton(viewModel = viewModel)
     }

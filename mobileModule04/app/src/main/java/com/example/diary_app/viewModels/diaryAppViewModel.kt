@@ -1,12 +1,12 @@
 package com.example.diary_app.viewModels
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.diary_app.data.authRepository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class DiaryViewModel (application: Application) : AndroidViewModel(application){
 
@@ -16,9 +16,9 @@ enum class Screens {
         DIARY
     }
 
-    private val _authRepository = AuthRepository(context = application.applicationContext)
+    private val authRepository = AuthRepository(context = application.applicationContext)
 
-    private val _user = MutableStateFlow(null)
+    private val _user = MutableStateFlow("")
     val user = _user.asStateFlow()
 
 
@@ -28,15 +28,35 @@ enum class Screens {
     private val _screen = MutableStateFlow<Screens>(Screens.LOGIN_BUTTON)
     val screenValue = _screen.asStateFlow()
 
+    private val _errorMessage = MutableStateFlow<String>("")
+    val errorMessage = _errorMessage.asStateFlow()
+
+    private val _displayError = MutableStateFlow<Boolean>(false)
+    val displayError = _displayError.asStateFlow()
+
 
 
     // -------------------------------------
     //              SETTERS - GETTERS
     // -------------------------------------
 
-//    fun setUser(mail: String){
-//        _user.value = mail
-//    }
+    fun setUser(mail: String){
+        _user.value = mail
+    }
+
+    fun setError(message: String?){
+        if (message != null) {
+            _errorMessage.value = message
+        }
+        else{
+            _errorMessage.value = "An error occurred"
+        }
+        _displayError.value = true
+    }
+    fun clearError(){
+        _errorMessage.value = ""
+        _displayError.value = false
+    }
 
 //    fun setIsLoggedIn(boolean: Boolean){
 //        _isLoggedIn.value = boolean
@@ -50,6 +70,29 @@ enum class Screens {
 
     }
 
+    fun googleLogin(){
+        viewModelScope.launch {
+            try {
+                val user = authRepository.signIn()
+                setUser(user)
+                if (user != "") {
+                    setScreenState(Screens.DIARY)
+                }
+            }
+            catch (e: Exception){
+                setError(e.message)
+                println("Error on signIn : $e")
+            }
+        }
+    }
+
+    fun logout(){
+        viewModelScope.launch{
+            authRepository.logout()
+            setUser("")
+            setScreenState(Screens.LOGIN_BUTTON)
+        }
+    }
 
 
 
