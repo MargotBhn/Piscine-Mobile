@@ -1,5 +1,6 @@
 package com.example.diary_app.ui.screens
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,6 +31,7 @@ fun LoginChoice(viewModel: DiaryViewModel){
     val displayError by viewModel.displayError.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
@@ -47,6 +50,10 @@ fun LoginChoice(viewModel: DiaryViewModel){
             text = "Login with Github",
             onClick = {
                 viewModel.clearError()
+                val activity = context as? Activity
+                if (activity != null) {
+                    viewModel.githubLogin(activity)
+                }
             }
         )
 

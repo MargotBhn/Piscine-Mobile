@@ -15,7 +15,7 @@ import com.example.diary_app.viewModels.DiaryViewModel
 
 
 @Composable
-fun LoginButton( viewModel: DiaryViewModel){
+fun Home( viewModel: DiaryViewModel){
 
 //    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
     val user by viewModel.user.collectAsStateWithLifecycle()
@@ -33,7 +33,7 @@ fun LoginButton( viewModel: DiaryViewModel){
         DiaryPrimaryButton(
             text = "Login",
             onClick = {
-                if (user != ""){
+                if (user != null){
                     viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
                 }
                 else{

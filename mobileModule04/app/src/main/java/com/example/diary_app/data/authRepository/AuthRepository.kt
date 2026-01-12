@@ -12,193 +12,165 @@ import com.example.diary_app.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
-import com.google.firebase.auth.auth
+import com.google.firebase.auth.UserProfileChangeRequest
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
+import kotlin.coroutines.resume
 
 
 //https://www.youtube.com/watch?v=WFTsyOKMUKU
-class AuthRepository (private val context: Context){
+class AuthRepository(private val context: Context) {
 
-//    creates an instance of firebase auth
-    private val firebaseAuth : FirebaseAuth = FirebaseAuth.getInstance()
+    //    creates an instance of firebase auth
+    private val firebaseAuth: FirebaseAuth = FirebaseAuth.getInstance()
     private val credentialManager = CredentialManager.create(context)
 
-    val webClientId = context.getString(R.string.default_web_client_id)
+    private val webClientId = context.getString(R.string.default_web_client_id)
 
-    val provider = OAuthProvider.newBuilder("github.com").apply { scopes = listOf("user:email") }
+//
 
-    fun isSignedIn() : Boolean {
 
-        if (firebaseAuth.currentUser != null){
+    fun isSignedIn(): Boolean {
+
+        if (firebaseAuth.currentUser != null) {
             println("Already signed in : user = " + firebaseAuth.currentUser)
             return true
         }
         return false
     }
 
-    fun getUserMail() : String{
-            val user = Firebase.auth.currentUser
-            if (user != null) {
-                val uid = user.uid
-                val email = user.email
-                val name = user.displayName
-                val userProfilPic = user.photoUrl
-                println("User ID: $uid, mail : $email, name = $name")
-                return email.toString()
-            } else {
-                return ""
-            }
-
+    fun getCurrentUser(): FirebaseUser? {
+        return firebaseAuth.currentUser
     }
 
-    suspend fun logout(){
+    suspend fun logout() {
         credentialManager.clearCredentialState(ClearCredentialStateRequest())
         firebaseAuth.signOut()
     }
 
 //  ----- SIGN IN WITH GOOGLE ------
 
-    suspend fun signInWithGoogle() : String{
-//        if (isSignedIn()) return true
-
-        try {
-            val result = buildCredentialRequestWithGoogle()
-            return handleSignInWithGoogle(result)
+    suspend fun signInWithGoogle(): FirebaseUser {
 
 
-        }
-        catch (e: Exception){
-            println("Error on sign in : ${e.message}")
-            throw e
-//            return ""
-        }
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false) //Users can choose between any google account on the device
+            .setServerClientId(webClientId)
+            .setAutoSelectEnabled(false) //allow all user account, not only the previous we signed in with
+            .build()
 
+        // Create the Credential Manager request
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+
+        val result = CredentialManager.create(context).getCredential(
+            request = request,
+            context = context
+        )
+
+        return handleSignInWithGoogle(result)
     }
 
-//    recupere Token Google
-    private suspend fun buildCredentialRequestWithGoogle() : GetCredentialResponse{
 
-        try {
-            println("webClientId $webClientId")
-            // Instantiate a Google sign-in request
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false) //Users can choose between any google account on the device
-                .setServerClientId(webClientId)
-                .setNonce("") // for security, verify that each request is unique
-                .setAutoSelectEnabled(false) //allow all user account, not only the previous we signed in with
-                .build()
-
-            println("googleIdOption = $googleIdOption")
-
-            // Create the Credential Manager request
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
-
-            println("request = $request")
-
-            val result = CredentialManager.create(context).getCredential(
-                request = request,
-                context = context
-            )
-
-            println("result = $result")
-            return result
-        }
-        catch (e : Exception){
-            println("Error on building credential " + e.message)
-            throw e
-        }
-    }
-//    Conversion du token Google en credential Firebase et connexion a Firebase
-    private suspend fun handleSignInWithGoogle(result : GetCredentialResponse) : String{
+    //    Conversion du token Google en credential Firebase et connexion a Firebase
+    private suspend fun handleSignInWithGoogle(result: GetCredentialResponse): FirebaseUser {
         val credential = result.credential
 
         // Check if credential is of type Google ID
         if (credential is CustomCredential
-            && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL){
-            try{
-                // Create Google ID Token
-                val tokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-                println(tokenCredential.id)
-                println(tokenCredential.displayName)
+            && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        ) {
 
-                // Sign in to Firebase with using the token
-                val authCredential = GoogleAuthProvider.getCredential(
-                    tokenCredential.idToken, null
-                )
-                val authResult = firebaseAuth.signInWithCredential(authCredential).await()
+            // Create Google ID Token
+            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
 
-                println("user = " + authResult.user)
-                if (authResult.user != null) {
-                    return tokenCredential.id
-                }
-                return ""
-            }
-            catch (e : Exception){
-                //A network error (such as timeout, interrupted connection or unreachable host) has occurred
-                println("Error on Google Id Token : ${e.message}")
-                throw e
-            }
+            // Sign in to Firebase with using the token
+            val authCredential = GoogleAuthProvider.getCredential(
+                googleIdTokenCredential.idToken, null
+            )
+            val authResult = firebaseAuth.signInWithCredential(authCredential).await()
 
-        }
-        else{
-            println("Error : credentials are not in google credential format as expected")
-            return ""
+            return authResult.user ?: throw Exception("Error on Google Log in: User is null")
+
+        } else {
+            throw Exception("Error on Google Log in: Invalid credential format")
         }
     }
 
 //   ----- SIGN IN WITH GITHUB -----
 
-    fun signInWithGithub(token:String): String{
-        checkGithubPendingTask()
-        return ""
-    }
 
+    // Coroutine suspendCancellable : Le Cancel permet d'annuler la corritine si l'utilisateur quitte l'ecran github
+//    1. startActivityForSignInWithProvider() s'exécute → ouvre le navigateur/webview GitHub
+//    2. La fonction atteint la fin du bloc suspendCancellableCoroutine → la coroutine se suspend
+//    3. L'utilisateur se connecte sur GitHub
+//    4. GitHub renvoie le résultat à Firebase
+//    5. Firebase appelle addOnSuccessListener ou addOnFailureListener
+//    6. continuation.resume() est appelé → la coroutine reprend
 
+    suspend fun signInWithGithub(activity: Activity): Result<FirebaseUser> =
+        suspendCancellableCoroutine { continuation ->
 
-    fun checkGithubPendingTask(){
-        val pendingResultTask = firebaseAuth.pendingAuthResult
-        if (pendingResultTask != null) {
-            // L'utilisateur est deja en train de s'identifier
-            pendingResultTask
-                .addOnSuccessListener {
-                    // User is signed in.
-                    // IdP data available in
-                    // authResult.getAdditionalUserInfo().getProfile().
-                    // The OAuth access token can also be retrieved:
-                    // ((OAuthCredential)authResult.getCredential()).getAccessToken().
-                    // The OAuth secret can be retrieved by calling:
-                    // ((OAuthCredential)authResult.getCredential()).getSecret().
+            // configue du provider pour Github
+            val provider = OAuthProvider.newBuilder("github.com")
+            provider.scopes = listOf("user:mail", "read:user")
+
+            // gestion de la persistance.
+            // Si imaginons le telephone a tue diaryapp pour liberer de la RAM pour ouvrir la page internet,
+            // on doit pouvoir recuperer la tache quand on revient sur l'application.
+            // Si pas de tache en cours (on clique pour la premiere fois) ca lance la tache de demande de connexion,
+            // sinon on recupere celle qui etait lancee
+            val pendingResultTask = firebaseAuth.pendingAuthResult
+            val task = pendingResultTask ?: firebaseAuth.startActivityForSignInWithProvider(
+                activity,
+                provider.build()
+            )
+
+            // Ici on attend la reponse de Github. La coroutine est suspendue le temps d'avoir la reponse.
+            // On attend les callback OnSuccess ou OnFailure de Github
+
+            task.addOnSuccessListener { authResult ->
+                val user = authResult.user
+
+                // On recupere les donnees du profile envoyees par Github
+                val profile = authResult.additionalUserInfo?.profile
+
+                if (user != null) {
+                    // Github n'a pas forcement de display name, alors on recupere le login
+                    val githubLogin = profile?.get("login") as? String
+
+                    // si on n'a pas le display name, on va utiliser le Login a la place
+                    if (user.displayName.isNullOrEmpty() && githubLogin != null) {
+
+                        // Demande a Firebase de remplacer le display name par le login dans la base de donnee
+                        val profileUpdates = UserProfileChangeRequest.Builder()
+                            .setDisplayName(githubLogin)
+                            .build()
+
+                        // On demande et attend la mise a jour du profil
+                        user.updateProfile(profileUpdates).addOnCompleteListener {
+                            // on verifie que la coroutine est toujours en cours. Si l'utilisateur a pas quitte la page de connexion
+                            if (continuation.isActive) {
+                                continuation.resume(Result.success(authResult.user!!))
+                            }
+                        }
+                    } else {
+                        // si on a bien un display name via github
+                        if (continuation.isActive) {
+                            continuation.resume(Result.success(authResult.user!!))
+                        }
+                    }
                 }
-                .addOnFailureListener {
-                    // Handle failure.
+            }.addOnFailureListener { error ->
+                if (continuation.isActive) {
+                    continuation.resume(Result.failure(error))
                 }
-        } else {
-//            githubSignIn()
+            }
         }
-    }
-
-    fun githubSignIn(activity : Activity){
-        firebaseAuth
-            .startActivityForSignInWithProvider(activity, provider.build())
-            .addOnSuccessListener {
-                // User is signed in.
-                // IdP data available in
-                // authResult.getAdditionalUserInfo().getProfile().
-                // The OAuth access token can also be retrieved:
-                // ((OAuthCredential)authResult.getCredential()).getAccessToken().
-                // The OAuth secret can be retrieved by calling:
-                // ((OAuthCredential)authResult.getCredential()).getSecret().
-            }
-            .addOnFailureListener {
-                // Handle failure.
-            }
-    }
-
 
 }

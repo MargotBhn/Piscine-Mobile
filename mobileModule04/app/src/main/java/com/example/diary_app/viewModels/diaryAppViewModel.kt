@@ -1,5 +1,6 @@
 package com.example.diary_app.viewModels
 
+import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,24 +10,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class DiaryViewModel (application: Application) : AndroidViewModel(application){
+class DiaryViewModel(application: Application) : AndroidViewModel(application) {
 
-enum class Screens {
-        LOGIN_BUTTON,
+    enum class Screens {
+        HOME,
         LOGIN_CHOICE,
-        DIARY
+        DIARY,
+        LOADING
+
     }
 
     private val authRepository = AuthRepository(context = application.applicationContext)
 
-    private val _user = MutableStateFlow("")
+    private val _user = MutableStateFlow<FirebaseUser?>(authRepository.getCurrentUser())
     val user = _user.asStateFlow()
 
 
 //    private val _isLoggedIn = MutableStateFlow(false)
 //    val isLoggedIn = _isLoggedIn.asStateFlow()
 
-    private val _screen = MutableStateFlow<Screens>(Screens.LOGIN_BUTTON)
+    private val _screen = MutableStateFlow<Screens>(Screens.HOME)
     val screenValue = _screen.asStateFlow()
 
     private val _errorMessage = MutableStateFlow<String>("")
@@ -35,84 +38,76 @@ enum class Screens {
     private val _displayError = MutableStateFlow<Boolean>(false)
     val displayError = _displayError.asStateFlow()
 
+//    private val _firebaseUser = MutableStateFlow<FirebaseUser?>(null)
 
 
     // -------------------------------------
     //              SETTERS - GETTERS
     // -------------------------------------
 
-    fun setUser(mail: String){
-        _user.value = mail
+    fun setUser(user: FirebaseUser?) {
+        _user.value = user
     }
 
-    fun isSignedIn() : Boolean{
-        return authRepository.isSignedIn()
-    }
-
-    fun getUserMail() : String {
-        val mail = authRepository.getUserMail()
-        println("User mail = $mail")
-        return mail
-    }
-
-    fun clearUser(){
-        _user.value = ""
-    }
-
-    fun setError(message: String?){
+    fun setError(message: String?) {
         if (message != null) {
             _errorMessage.value = message
-        }
-        else{
+        } else {
             _errorMessage.value = "An error occurred"
         }
         _displayError.value = true
     }
-    fun clearError(){
+
+    fun clearError() {
         _errorMessage.value = ""
         _displayError.value = false
     }
 
-//    fun setIsLoggedIn(boolean: Boolean){
-//        _isLoggedIn.value = boolean
-//    }
-
-    fun setScreenState(screen : Screens){
+    fun setScreenState(screen: Screens) {
         _screen.value = screen
     }
 
-    fun getAllDiary(){
 
-    }
-
-    fun googleLogin(){
+    fun googleLogin() {
         viewModelScope.launch {
             try {
                 val user = authRepository.signInWithGoogle()
-                if (user != "") {
-                    setUser(user)
-                    setScreenState(Screens.DIARY)
-                }
-                else{
-                    setScreenState(Screens.LOGIN_BUTTON)
-                    setError("Something wrong append during connexion. Please try again")
-                }
-            }
-            catch (e: Exception){
+                setUser(user)
+                setScreenState(Screens.DIARY)
+            } catch (e: Exception) {
                 setError(e.message)
+                setScreenState(Screens.LOGIN_CHOICE)
+                setError("Something wrong append during connexion. Please try again")
                 println("Error on signIn : $e")
             }
         }
     }
 
-    fun logout(){
-        viewModelScope.launch{
-            authRepository.logout()
-            setUser("")
-            setScreenState(Screens.LOGIN_BUTTON)
+    fun githubLogin(activity: Activity) {
+        viewModelScope.launch {
+            setScreenState(Screens.LOADING)
+
+            val result = authRepository.signInWithGithub(activity)
+            result.onSuccess { user ->
+                setScreenState(Screens.DIARY)
+                println("Github user = $user")
+                setUser(user)
+            }.onFailure { error ->
+                error.printStackTrace()
+                setScreenState(Screens.LOGIN_CHOICE)
+                setUser(null)
+                setError("Error on trying to login via Github")
+            }
         }
     }
 
+    fun logout() {
+        viewModelScope.launch {
+            authRepository.logout()
+            setUser(null)
+            setScreenState(Screens.HOME)
+        }
+    }
 
 
 }

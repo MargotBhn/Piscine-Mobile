@@ -13,7 +13,7 @@ import com.example.diary_app.ui.theme.Diary_appTheme
 import com.example.diary_app.viewModels.DiaryViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.diary_app.ui.screens.Diary
-import com.example.diary_app.ui.screens.LoginButton
+import com.example.diary_app.ui.screens.Home
 import com.example.diary_app.ui.screens.LoginChoice
 
 class MainActivity : ComponentActivity() {
@@ -39,8 +39,8 @@ fun DiaryApp() {
 //    if (user !== ""){
 //        viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
 //    }
-    if (screen.value === DiaryViewModel.Screens.LOGIN_BUTTON){
-        LoginButton(viewModel = viewModel)
+    if (screen.value === DiaryViewModel.Screens.HOME){
+        Home(viewModel = viewModel)
     }
     else if (screen.value === DiaryViewModel.Screens.LOGIN_CHOICE) {
         LoginChoice(viewModel = viewModel)
