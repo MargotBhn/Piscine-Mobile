@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.diary_app.data.authRepository.AuthRepository
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -44,6 +45,20 @@ enum class Screens {
         _user.value = mail
     }
 
+    fun isSignedIn() : Boolean{
+        return authRepository.isSignedIn()
+    }
+
+    fun getUserMail() : String {
+        val mail = authRepository.getUserMail()
+        println("User mail = $mail")
+        return mail
+    }
+
+    fun clearUser(){
+        _user.value = ""
+    }
+
     fun setError(message: String?){
         if (message != null) {
             _errorMessage.value = message
@@ -73,10 +88,14 @@ enum class Screens {
     fun googleLogin(){
         viewModelScope.launch {
             try {
-                val user = authRepository.signIn()
-                setUser(user)
+                val user = authRepository.signInWithGoogle()
                 if (user != "") {
+                    setUser(user)
                     setScreenState(Screens.DIARY)
+                }
+                else{
+                    setScreenState(Screens.LOGIN_BUTTON)
+                    setError("Something wrong append during connexion. Please try again")
                 }
             }
             catch (e: Exception){

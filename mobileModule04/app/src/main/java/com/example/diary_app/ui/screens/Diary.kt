@@ -17,6 +17,8 @@ fun Diary(viewModel: DiaryViewModel){
 
     val user by viewModel.user.collectAsStateWithLifecycle()
 
+    viewModel.getUserMail()
+
     Button(
         onClick = { viewModel.logout() }
     ) {
