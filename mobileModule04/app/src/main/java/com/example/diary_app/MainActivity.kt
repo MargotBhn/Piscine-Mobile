@@ -4,9 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.diary_app.ui.theme.Diary_appTheme
@@ -34,20 +40,25 @@ fun DiaryApp() {
 
     val viewModel: DiaryViewModel = viewModel()
     val screen = viewModel.screenValue.collectAsStateWithLifecycle()
-    val user by viewModel.user.collectAsStateWithLifecycle()
 
-//    if (user !== ""){
-//        viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
-//    }
-    if (screen.value === DiaryViewModel.Screens.HOME){
-        Home(viewModel = viewModel)
+    Box(modifier = Modifier.fillMaxSize()){
+        Image(
+            painter = painterResource(id = R.drawable.vecteezy_abstract_stripe_background_in_blue_and_orange_with_wavy_),
+            contentDescription = "Background",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        if (screen.value === DiaryViewModel.Screens.HOME){
+            Home(viewModel = viewModel)
+        }
+        else if (screen.value === DiaryViewModel.Screens.LOGIN_CHOICE) {
+            LoginChoice(viewModel = viewModel)
+        }
+        else if (screen.value === DiaryViewModel.Screens.DIARY){
+            Diary(viewModel = viewModel)
+        }
     }
-    else if (screen.value === DiaryViewModel.Screens.LOGIN_CHOICE) {
-        LoginChoice(viewModel = viewModel)
-    }
-    else if (screen.value === DiaryViewModel.Screens.DIARY){
-        Diary(viewModel = viewModel)
-    }
+
 
 
 

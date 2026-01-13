@@ -68,4 +68,7 @@ dependencies {
     implementation(libs.googleid.vlatestversion)
     implementation(libs.googleid)
 
+    implementation(libs.androidx.compose.ui.text.google.fonts)
+
+
 }

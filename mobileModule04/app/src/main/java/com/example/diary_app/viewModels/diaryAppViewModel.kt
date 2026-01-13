@@ -26,9 +26,6 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
     val user = _user.asStateFlow()
 
 
-//    private val _isLoggedIn = MutableStateFlow(false)
-//    val isLoggedIn = _isLoggedIn.asStateFlow()
-
     private val _screen = MutableStateFlow<Screens>(Screens.HOME)
     val screenValue = _screen.asStateFlow()
 
@@ -37,8 +34,6 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _displayError = MutableStateFlow<Boolean>(false)
     val displayError = _displayError.asStateFlow()
-
-//    private val _firebaseUser = MutableStateFlow<FirebaseUser?>(null)
 
 
     // -------------------------------------
@@ -69,6 +64,7 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
 
 
     fun googleLogin() {
+        setScreenState(Screens.LOADING)
         viewModelScope.launch {
             try {
                 val user = authRepository.signInWithGoogle()

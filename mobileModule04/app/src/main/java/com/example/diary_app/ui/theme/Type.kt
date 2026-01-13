@@ -2,9 +2,25 @@ package com.example.diary_app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.googlefonts.GoogleFont
+import com.example.diary_app.R
+import androidx.compose.ui.text.googlefonts.Font as GFont
+
 import androidx.compose.ui.unit.sp
+
+val provider = GoogleFont.Provider(
+    providerAuthority = "com.google.android.gms.fonts",
+    providerPackage = "com.google.android.gms",
+    certificates = R.array.com_google_android_gms_fonts_certs
+)
+
+val TitleFont = GoogleFont("Dancing Script")
+val TitleFontFamily = FontFamily(
+    GFont(googleFont = TitleFont, fontProvider = provider)
+)
 
 // Set of Material typography styles to start with
 val Typography = Typography(
@@ -15,6 +31,7 @@ val Typography = Typography(
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     )
+
     /* Other default text styles to override
     titleLarge = TextStyle(
         fontFamily = FontFamily.Default,

@@ -14,8 +14,10 @@ activityCompose = "1.8.0"
 composeBom = "2024.09.00"
 firebaseFirestoreKtx = "26.0.2"
 lifecycleViewmodelCompose = "2.10.0"
+uiTextGoogleFonts = "1.10.0"
 
 [libraries]
+androidx-compose-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentialsPlayServicesAuth" }
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentialsPlayServicesAuth" }
