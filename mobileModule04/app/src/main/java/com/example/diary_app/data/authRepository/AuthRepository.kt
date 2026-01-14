@@ -85,20 +85,26 @@ class AuthRepository(private val context: Context) {
         if (credential is CustomCredential
             && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         ) {
+            try {
 
-            // Create Google ID Token
-            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                // Create Google ID Token
+                val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
 
-            // Sign in to Firebase with using the token
-            val authCredential = GoogleAuthProvider.getCredential(
-                googleIdTokenCredential.idToken, null
-            )
-            val authResult = firebaseAuth.signInWithCredential(authCredential).await()
+                // Sign in to Firebase with using the token
+                val authCredential = GoogleAuthProvider.getCredential(
+                    googleIdTokenCredential.idToken, null
+                )
+                val authResult = firebaseAuth.signInWithCredential(authCredential).await()
 
-            return authResult.user ?: throw Exception("Error on Google Log in: User is null")
+                return authResult.user ?: throw Exception("Error on Google Log in: User is null")
+            }
+            catch (e: Exception){
+                println("Error on Google Auth : $e")
+                throw Exception ("Error on Google Log in")
+            }
 
         } else {
-            throw Exception("Error on Google Log in: Invalid credential format")
+            throw Exception ("Error on Google Log in: Invalid credential format")
         }
     }
 
@@ -118,7 +124,7 @@ class AuthRepository(private val context: Context) {
 
             // configue du provider pour Github
             val provider = OAuthProvider.newBuilder("github.com")
-            provider.scopes = listOf("user:mail", "read:user")
+            provider.scopes = listOf("user:email", "read:user")
 
             // gestion de la persistance.
             // Si imaginons le telephone a tue diaryapp pour liberer de la RAM pour ouvrir la page internet,
@@ -143,6 +149,8 @@ class AuthRepository(private val context: Context) {
                 if (user != null) {
                     // Github n'a pas forcement de display name, alors on recupere le login
                     val githubLogin = profile?.get("login") as? String
+
+                    println("github user mail = ${user.email}, display name ${user.displayName},")
 
                     // si on n'a pas le display name, on va utiliser le Login a la place
                     if (user.displayName.isNullOrEmpty() && githubLogin != null) {

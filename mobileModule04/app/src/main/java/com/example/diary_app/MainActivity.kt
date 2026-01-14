@@ -16,11 +16,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.diary_app.ui.theme.Diary_appTheme
-import com.example.diary_app.viewModels.DiaryViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.diary_app.ui.screens.Diary
 import com.example.diary_app.ui.screens.Home
 import com.example.diary_app.ui.screens.LoginChoice
+import com.example.diary_app.viewModels.AuthViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,8 +38,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DiaryApp() {
 
-    val viewModel: DiaryViewModel = viewModel()
-    val screen = viewModel.screenValue.collectAsStateWithLifecycle()
+    val authViewModel: AuthViewModel = viewModel()
+    val screen = authViewModel.screenValue.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()){
         Image(
@@ -48,14 +48,14 @@ fun DiaryApp() {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
-        if (screen.value === DiaryViewModel.Screens.HOME){
-            Home(viewModel = viewModel)
+        if (screen.value === AuthViewModel.Screens.HOME){
+            Home(authViewModel = authViewModel)
         }
-        else if (screen.value === DiaryViewModel.Screens.LOGIN_CHOICE) {
-            LoginChoice(viewModel = viewModel)
+        else if (screen.value === AuthViewModel.Screens.LOGIN_CHOICE) {
+            LoginChoice(authViewModel = authViewModel)
         }
-        else if (screen.value === DiaryViewModel.Screens.DIARY){
-            Diary(viewModel = viewModel)
+        else if (screen.value === AuthViewModel.Screens.DIARY){
+            Diary(authViewModel = authViewModel)
         }
     }
 

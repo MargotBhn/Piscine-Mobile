@@ -23,14 +23,14 @@ import com.example.diary_app.ui.components.DiaryPrimaryButton
 import com.example.diary_app.ui.components.SignInButton
 import com.example.diary_app.ui.theme.BlancCasse
 import com.example.diary_app.ui.theme.TitleFontFamily
-import com.example.diary_app.viewModels.DiaryViewModel
+import com.example.diary_app.viewModels.AuthViewModel
 import com.example.diary_app.R
 
 
 @Composable
-fun Home( viewModel: DiaryViewModel){
+fun Home( authViewModel: AuthViewModel){
 
-    val user by viewModel.user.collectAsStateWithLifecycle()
+    val user by authViewModel.user.collectAsStateWithLifecycle()
 
 
 
@@ -63,10 +63,10 @@ fun Home( viewModel: DiaryViewModel){
             fontSize = 16.sp,
             onClick = {
                 if (user != null){
-                    viewModel.setScreenState(DiaryViewModel.Screens.DIARY)
+                    authViewModel.setScreenState(AuthViewModel.Screens.DIARY)
                 }
                 else{
-                    viewModel.setScreenState(DiaryViewModel.Screens.LOGIN_CHOICE)
+                    authViewModel.setScreenState(AuthViewModel.Screens.LOGIN_CHOICE)
                 }
             },
 

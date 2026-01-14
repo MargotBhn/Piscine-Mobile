@@ -6,6 +6,6 @@ data class Diary(
     val email: String,
     val date: LocalDate,
     val title : String,
-    val feeling: String,
+    val feeling: Number,
     val content: String
 )

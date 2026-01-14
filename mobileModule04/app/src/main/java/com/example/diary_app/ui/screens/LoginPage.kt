@@ -22,16 +22,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.diary_app.R
 import com.example.diary_app.ui.components.DiaryPrimaryButton
 import com.example.diary_app.ui.components.SignInButton
-import com.example.diary_app.viewModels.DiaryViewModel
+import com.example.diary_app.viewModels.AuthViewModel
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import java.nio.file.WatchEvent
 
 
 @Composable
-fun LoginChoice(viewModel: DiaryViewModel){
-    val displayError by viewModel.displayError.collectAsStateWithLifecycle()
-    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+fun LoginChoice(authViewModel: AuthViewModel){
+    val displayError by authViewModel.displayError.collectAsStateWithLifecycle()
+    val errorMessage by authViewModel.errorMessage.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     Column(
@@ -40,18 +40,12 @@ fun LoginChoice(viewModel: DiaryViewModel){
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-//        DiaryPrimaryButton(
-//            text = "Login with Google",
-//            onClick = {
-//
-//            }
-//        )
 
         SignInButton(
             text = "Sign in with Google",
             onClick =  {
-                viewModel.clearError()
-                viewModel.googleLogin()
+                authViewModel.clearError()
+                authViewModel.googleLogin()
             },
             icon = painterResource(id = R.drawable.ic_google_logo),
         )
@@ -61,10 +55,10 @@ fun LoginChoice(viewModel: DiaryViewModel){
         SignInButton(
             text = "Sign in with Github",
             onClick =  {
-                viewModel.clearError()
+                authViewModel.clearError()
                 val activity = context as? Activity
                 if (activity != null) {
-                    viewModel.githubLogin(activity)
+                    authViewModel.githubLogin(activity)
                 }
             },
             icon = painterResource(id = R.drawable.github_mark),
