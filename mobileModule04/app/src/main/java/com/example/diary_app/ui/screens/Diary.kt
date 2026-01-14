@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.diary_app.R
+import com.example.diary_app.data.models.Feeling
 import com.example.diary_app.ui.components.DiaryIconButton
 import com.example.diary_app.ui.theme.BlancCasse
 import com.example.diary_app.ui.theme.Bleu
@@ -99,7 +101,7 @@ fun Diary(authViewModel: AuthViewModel) {
             // -------------------------------------
 
             LazyColumn(
-                contentPadding = PaddingValues(20.dp),
+                contentPadding = PaddingValues(vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(diary) { entry ->
@@ -107,19 +109,26 @@ fun Diary(authViewModel: AuthViewModel) {
                         modifier = Modifier
                             .fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(
-                            defaultElevation = 6.dp
+                            defaultElevation = 10.dp
                         ),
                     ) {
+                        val feeling = Feeling.fromFirebaseValue(entry.feeling)
+
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(10.dp)
                         ) {
-                            Text(text = "mail =  ${entry.userId}")
-                            Text(text = "title ${entry.title}")
-                            Text(text = entry.content)
+                            Text(text = entry.title)
                             Text(text = entry.date.toString())
-                            Text(text = entry.feeling.toString())
+                            feeling?.let {
+                                Icon(
+                                    modifier = Modifier.size(24.dp),
+                                    painter = painterResource(feeling.icon),
+                                    contentDescription = feeling.label,
+                                    tint = feeling.color
+                                )
+                            }
                         }
                     }
 

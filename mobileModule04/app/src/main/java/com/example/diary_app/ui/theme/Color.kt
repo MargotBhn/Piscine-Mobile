@@ -16,3 +16,10 @@ val Orange = Color(color = 0xFFF29625)
 
 val Bleu = Color(color = 0xFF1F2C3F)
 val ErrorRed = Color(0xFFFF6B6B)
+
+// Sentiment Colors
+val SentimentTerrible = Color(0xFFD32F2F)
+val SentimentBad = Color(0xFFFF6F00)
+val SentimentNeutral = Color(0xFFFDD835)
+val SentimentGood = Color(0xFF66BB6A)
+val SentimentExcellent = Color(0xFF2E7D32)
