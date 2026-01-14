@@ -11,3 +11,8 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 val BlancCasse = Color(0xFFFDF5E6)
+
+val Orange = Color(color = 0xFFF29625)
+
+val Bleu = Color(color = 0xFF1F2C3F)
+val ErrorRed = Color(0xFFFF6B6B)

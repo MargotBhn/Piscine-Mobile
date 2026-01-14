@@ -8,7 +8,7 @@ import com.google.firebase.firestore.toObjects
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class DiaryViewModel() : ViewModel(){
+class DiaryViewModel(private val userId: String? = null) : ViewModel(){
 
     private var _diaryEntries = MutableStateFlow<List<Diary>>(emptyList())
     var diaryList = _diaryEntries.asStateFlow()
@@ -16,28 +16,33 @@ class DiaryViewModel() : ViewModel(){
     private val db = Firebase.firestore
 
     init {
-        try {
-            getDiaryList()
-        }
-        catch  (e : Exception){
-            println("Error on reading firebase : $e")
+        if (userId != null) {
+            try {
+                subscribeToDiaryUpdates(userId)
+            }
+            catch  (e : Exception){
+                println("Error on reading firebase : $e")
+            }
         }
     }
 
-    private fun getDiaryList() : List<Diary>{
-
+    private fun subscribeToDiaryUpdates(userId: String) : List<Diary>{
+        println("userId = $userId")
 
         db.collection("Diary")
-            .addSnapshotListener { value, error ->
+            .whereEqualTo("userId", userId)
+            .addSnapshotListener { snapshot, error ->
                 if (error != null){
+                    println("Error on reading database : ${error.message}")
                     return@addSnapshotListener
                 }
-                if (value != null){
-                    _diaryEntries.value = value.toObjects()
+                if (snapshot != null){
+                    val entries = snapshot.toObjects(Diary::class.java)
+                    _diaryEntries.value = entries
                 }
             }
         return emptyList()
     }
 
-    
+
 }

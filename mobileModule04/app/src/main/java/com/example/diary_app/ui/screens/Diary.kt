@@ -1,75 +1,147 @@
 package com.example.diary_app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.diary_app.R
+import com.example.diary_app.ui.components.DiaryIconButton
+import com.example.diary_app.ui.theme.BlancCasse
+import com.example.diary_app.ui.theme.Bleu
+import com.example.diary_app.ui.theme.Orange
 import com.example.diary_app.viewModels.AuthViewModel
 import com.example.diary_app.viewModels.DiaryViewModel
-import androidx.compose.foundation.lazy.items
 
 
 @Composable
-fun Diary(authViewModel: AuthViewModel, diaryViewModel : DiaryViewModel = viewModel()){
+fun Diary(authViewModel: AuthViewModel) {
 
     val user by authViewModel.user.collectAsStateWithLifecycle()
-    if (user?.email == null){
-        authViewModel.setError("Error : Email cannot be null")
-        authViewModel.setScreenState(AuthViewModel.Screens.LOGIN_CHOICE)
-    }
-
+    val diaryViewModel = DiaryViewModel(userId = user?.uid)
     val diary by diaryViewModel.diaryList.collectAsStateWithLifecycle()
-    Button(
-        onClick = { authViewModel.logout() }
-    ) {
-        Text(
-            text="Logout"
-        )
 
-    }
 
-    val paddingValues = null
-    LazyColumn(
-        contentPadding = PaddingValues(20.dp),
-         verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-            items(diary){ entry ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp)
+
+        ) {
+            // -------------------------------------
+            //              HEADER
+            // -------------------------------------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+
                 ) {
-                    Text(text ="mail =  ${entry.email}")
-                    Text(text = "title ${entry.title}")
-                    Text(text = entry.content)
-                    Text(text = entry.date.toString())
-                    Text(text = entry.feeling.toString())
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        modifier = Modifier
+                            .background(
+                                color = Bleu.copy(alpha = 0.8f),
+                                shape = CircleShape
+                            )
+                            .padding(vertical = 8.dp, horizontal = 16.dp),
+                        text = user?.displayName.toString(),
+                        color = BlancCasse,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+
                 }
 
-            }
-    }
+                DiaryIconButton(
+                    onClick = { authViewModel.logout() },
+                    modifier = Modifier
+                        .size(40.dp),
+                    icon = painterResource(id = R.drawable.logoutsvg),
+                    iconColor = BlancCasse,
+                    iconModifier = Modifier.size(20.dp),
+                    border = BorderStroke(1.5.dp, Color.White),
+                    contentDescription = "Logout",
+                    backgroundColor = Bleu.copy(alpha = 0.3f),
+                )
 
-//    Column(
-//        modifier = Modifier.fillMaxSize(),
-//        verticalArrangement = Arrangement.Center,
-//        horizontalAlignment = Alignment.CenterHorizontally,
-//    ) {
-//
-//
-//        Text(text = user?.displayName ?: user?.email ?: "Unknown user")
-//    }
+            }
+            // -------------------------------------
+            //              CONTENT
+            // -------------------------------------
+
+            LazyColumn(
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(diary) { entry ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 6.dp
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp)
+                        ) {
+                            Text(text = "mail =  ${entry.userId}")
+                            Text(text = "title ${entry.title}")
+                            Text(text = entry.content)
+                            Text(text = entry.date.toString())
+                            Text(text = entry.feeling.toString())
+                        }
+                    }
+
+                }
+            }
+        }
+        // -------------------------------------
+        //              ADD BUTTON FLOATING
+        // -------------------------------------
+
+        DiaryIconButton(
+            onClick = { },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+                .size(45.dp),
+            icon = painterResource(id = R.drawable.add),
+            iconColor = BlancCasse,
+            iconModifier = Modifier.size(24.dp),
+            border = BorderStroke(2.dp, Color.White),
+            contentDescription = "Add new entry",
+            backgroundColor = Orange,
+        )
+    }
 }

@@ -7,6 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,7 +34,6 @@ class MainActivity : ComponentActivity() {
             Diary_appTheme {
                 DiaryApp()
             }
-
         }
     }
 }
@@ -48,6 +51,12 @@ fun DiaryApp() {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+        ){
         if (screen.value === AuthViewModel.Screens.HOME){
             Home(authViewModel = authViewModel)
         }
@@ -56,11 +65,8 @@ fun DiaryApp() {
         }
         else if (screen.value === AuthViewModel.Screens.DIARY){
             Diary(authViewModel = authViewModel)
-        }
+        }}
     }
-
-
-
 
 }
 

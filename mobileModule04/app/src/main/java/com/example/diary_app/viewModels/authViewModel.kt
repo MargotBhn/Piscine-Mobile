@@ -62,7 +62,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         _screen.value = screen
     }
 
-
     fun googleLogin() {
         setScreenState(Screens.LOADING)
         viewModelScope.launch {
@@ -99,9 +98,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         viewModelScope.launch {
-            authRepository.logout()
             setUser(null)
             setScreenState(Screens.HOME)
+            authRepository.logout()
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.diary_app.ui.components
 
+import android.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,39 +26,37 @@ import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.diary_app.ui.theme.BlancCasse
+import com.example.diary_app.ui.theme.Bleu
 
 
 @Composable
 fun SignInButton(
     text: String,
     icon: Painter,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    contentDescription : String
 ) {
     ElevatedButton (
         onClick = onClick,
     ) {
         Row(
               modifier = Modifier
-                .padding(
-                    start = 12.dp,
-                    end = 16.dp,
-                    top = 12.dp,
-                    bottom = 12.dp
-                ),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
             Icon(
                 painter = icon,
-                contentDescription = "SignInButton",
+                contentDescription = contentDescription,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(25.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Text(
                 text = text,
-                fontSize = 16.sp,
+                fontSize = 18.sp,
+                color = Bleu
                 )
 
         }
