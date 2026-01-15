@@ -1,33 +1,26 @@
 package com.example.diary_app.viewModels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.diary_app.data.models.Diary
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObjects
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class DiaryViewModel(private val userId: String? = null) : ViewModel(){
+class DiaryViewModel() : ViewModel(){
 
     private var _diaryEntries = MutableStateFlow<List<Diary>>(emptyList())
     var diaryList = _diaryEntries.asStateFlow()
 
     private val db = Firebase.firestore
+    private var listenerRegistration: ListenerRegistration? = null
 
-    init {
-        if (userId != null) {
-            try {
-                subscribeToDiaryUpdates(userId)
-            }
-            catch  (e : Exception){
-                println("Error on reading firebase : $e")
-            }
-        }
-    }
 
-    private fun subscribeToDiaryUpdates(userId: String) : List<Diary>{
-        println("userId = $userId")
+    fun loadUserDiary(userId : String){
+        listenerRegistration?.remove()
 
         db.collection("Diary")
             .whereEqualTo("userId", userId)
@@ -41,7 +34,14 @@ class DiaryViewModel(private val userId: String? = null) : ViewModel(){
                     _diaryEntries.value = entries
                 }
             }
-        return emptyList()
+
+    }
+
+    // ajoute a la fonction de base onCleared du viewmodel un clear du listener
+    // afin de ne pas avoir de fuites de memoire
+    override fun onCleared() {
+        super.onCleared()
+        listenerRegistration?.remove()
     }
 
 

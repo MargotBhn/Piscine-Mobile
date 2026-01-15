@@ -17,12 +17,32 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FieldValue
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.resume
 
+// J'ai decide d'utiliser l'UID Firebase comme identifiant plutot que l'email pour plusieurs raisons :
+//
+// 1. C'est la pratique recommandee par Firebase (immuable, toujours present, unique)
+//
+// 2. L'email peut etre null avec certains providers (Github avec email prive)
+//
+// 3. Contrairement au displayName, il n'est pas possible de modifier l'email via updateProfile()
+//    La seule facon de stocker l'email serait de creer une collection Firestore separee,
+//    ce qui ajoute de la complexite sans benefice reel pour ce projet
+//
+// 4. Account linking : Firebase permet de lier deux comptes avec le meme email (Github + Google)
+//    J'ai decide de ne pas implementer cette feature car elle necessite :
+//    - Gestion complexe des collisions (FirebaseAuthUserCollisionException)
+//    - Stockage temporaire des credentials en attente
+//    - Navigation et dialogues utilisateur multiples
+//    - Tests exhaustifs de tous les scenarios
+//
+//    Pour ce projet de piscine, un utilisateur avec le meme email via Github et Google
+//    sera considere comme deux comptes distincts (deux UIDs differents).
+//    En production, cette feature serait prioritaire pour l'UX.
 
-//https://www.youtube.com/watch?v=WFTsyOKMUKU
 class AuthRepository(private val context: Context) {
 
     //    creates an instance of firebase auth
@@ -31,17 +51,6 @@ class AuthRepository(private val context: Context) {
 
     private val webClientId = context.getString(R.string.default_web_client_id)
 
-//
-
-
-    fun isSignedIn(): Boolean {
-
-        if (firebaseAuth.currentUser != null) {
-            println("Already signed in : user = " + firebaseAuth.currentUser)
-            return true
-        }
-        return false
-    }
 
     fun getCurrentUser(): FirebaseUser? {
         return firebaseAuth.currentUser
@@ -97,14 +106,13 @@ class AuthRepository(private val context: Context) {
                 val authResult = firebaseAuth.signInWithCredential(authCredential).await()
 
                 return authResult.user ?: throw Exception("Error on Google Log in: User is null")
-            }
-            catch (e: Exception){
+            } catch (e: Exception) {
                 println("Error on Google Auth : $e")
-                throw Exception ("Error on Google Log in")
+                throw Exception("Error on Google Log in")
             }
 
         } else {
-            throw Exception ("Error on Google Log in: Invalid credential format")
+            throw Exception("Error on Google Log in: Invalid credential format")
         }
     }
 
@@ -150,8 +158,6 @@ class AuthRepository(private val context: Context) {
                     // Github n'a pas forcement de display name, alors on recupere le login
                     val githubLogin = profile?.get("login") as? String
 
-                    println("github user mail = ${user.email}, display name ${user.displayName},")
-
                     // si on n'a pas le display name, on va utiliser le Login a la place
                     if (user.displayName.isNullOrEmpty() && githubLogin != null) {
 
@@ -160,7 +166,7 @@ class AuthRepository(private val context: Context) {
                             .setDisplayName(githubLogin)
                             .build()
 
-                        // On demande et attend la mise a jour du profil
+                        // On demande et attend la mise a jour du profil sur Firebase
                         user.updateProfile(profileUpdates).addOnCompleteListener {
                             // on verifie que la coroutine est toujours en cours. Si l'utilisateur a pas quitte la page de connexion
                             if (continuation.isActive) {
@@ -180,5 +186,4 @@ class AuthRepository(private val context: Context) {
                 }
             }
         }
-
 }

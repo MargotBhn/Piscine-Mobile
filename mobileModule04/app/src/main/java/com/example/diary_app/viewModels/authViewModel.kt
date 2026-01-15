@@ -16,8 +16,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         HOME,
         LOGIN_CHOICE,
         DIARY,
-        LOADING
-
     }
 
     private val authRepository = AuthRepository(context = application.applicationContext)
@@ -63,7 +61,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun googleLogin() {
-        setScreenState(Screens.LOADING)
         viewModelScope.launch {
             try {
                 val user = authRepository.signInWithGoogle()
@@ -80,8 +77,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun githubLogin(activity: Activity) {
         viewModelScope.launch {
-            setScreenState(Screens.LOADING)
-
             val result = authRepository.signInWithGithub(activity)
             result.onSuccess { user ->
                 setScreenState(Screens.DIARY)
