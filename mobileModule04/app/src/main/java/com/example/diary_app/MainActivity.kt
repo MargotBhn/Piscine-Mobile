@@ -48,8 +48,12 @@ fun DiaryApp() {
         Image(
             painter = painterResource(id = R.drawable.vecteezy_abstract_stripe_background_in_blue_and_orange_with_wavy_),
             contentDescription = "Background",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            contentScale = ContentScale.Crop,
+
         )
         Box(
             modifier = Modifier

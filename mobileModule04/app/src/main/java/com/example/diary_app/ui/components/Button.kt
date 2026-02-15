@@ -27,7 +27,8 @@ fun DiaryPrimaryButton(
     contentPadding: PaddingValues = PaddingValues(16.dp),
     textColor : Color = BlancCasse,
     backgroundColor : Color = Bleu,
-    borderStroke: BorderStroke? = null
+    borderStroke: BorderStroke? = null,
+    enabled: Boolean = true
 ){
     Button(
         onClick = onClick,
@@ -36,7 +37,8 @@ fun DiaryPrimaryButton(
         border = borderStroke,
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor
-        )
+        ),
+        enabled = enabled
 
     ){
         Text(

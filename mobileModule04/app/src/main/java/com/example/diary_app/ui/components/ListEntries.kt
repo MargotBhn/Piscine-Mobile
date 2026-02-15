@@ -17,6 +17,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,14 +33,18 @@ import com.example.diary_app.data.models.Diary
 import com.example.diary_app.data.models.Feeling
 import com.example.diary_app.ui.theme.BlancCasse
 import com.example.diary_app.ui.theme.Bleu
+import com.example.diary_app.viewModels.DiaryViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun ListTickets(
+fun ListEntries(
     diary : List<Diary>,
-    onClick : (Diary) -> Unit
+    selectEntry : (Diary) -> Unit
 ){
+
+
+
     LazyColumn(
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -47,11 +56,13 @@ fun ListTickets(
                     .height(100.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(color = BlancCasse)
-                    .clickable(onClick = { onClick(entry) }),
+                    .clickable(onClick = {
+                        selectEntry(entry)
+                    }),
             ) {
                 val feeling = Feeling.fromFirebaseValue(entry.feeling)
                 val formatedDate =
-                    SimpleDateFormat("dd MMM yyyy", Locale.FRENCH).format(entry.date)
+                    SimpleDateFormat("dd MMM yyyy", Locale.FRENCH).format(entry.date.toDate())
 
                 Column(
                     modifier = Modifier
@@ -106,4 +117,6 @@ fun ListTickets(
             }
         }
     }
+
+
 }

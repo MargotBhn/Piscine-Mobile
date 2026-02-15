@@ -34,6 +34,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     val displayError = _displayError.asStateFlow()
 
 
+
     // -------------------------------------
     //              SETTERS - GETTERS
     // -------------------------------------
