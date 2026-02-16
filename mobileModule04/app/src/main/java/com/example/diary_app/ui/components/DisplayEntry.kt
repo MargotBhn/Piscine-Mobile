@@ -78,7 +78,7 @@ fun DisplayEntry(
                     color = Bleu.copy(alpha = 0.6f)
                 )
 
-                // Titre
+                // Title
                 Text(
                     text = entry.title,
                     fontSize = 22.sp,
@@ -107,10 +107,10 @@ fun DisplayEntry(
                     }
                 }
 
-                // Separateur
+
                 HorizontalDivider(color = Bleu.copy(alpha = 0.1f))
 
-                // Contenu
+                // content
                 Text(
                     text = entry.content,
                     fontSize = 15.sp,
@@ -118,6 +118,7 @@ fun DisplayEntry(
                     lineHeight = 22.sp
                 )
 
+                // Boutons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)

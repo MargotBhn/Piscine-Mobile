@@ -28,7 +28,7 @@ import kotlin.coroutines.resume
 //
 // 2. L'email peut etre null avec certains providers (Github avec email prive)
 //
-// 3. Contrairement au displayName, il n'est pas possible de modifier l'email via updateProfile()
+// 3. Contrairement au displayName, il n'est pas possible de modifier l'email via updateProfile() de Firebase
 //    La seule facon de stocker l'email serait de creer une collection Firestore separee,
 //    ce qui ajoute de la complexite sans benefice reel pour ce projet
 //
@@ -61,22 +61,30 @@ class AuthRepository(private val context: Context) {
         firebaseAuth.signOut()
     }
 
+//    2 methodes differentes
+//      - Google utilise le credential manager d'android. Le token est recupere localement
+//      - Github utilise un OAuth classique avec redirection dans naigateur.
+//          Cela impose de gerer l'interruption potentielle de l'app et le callback de firebase
+
+
 //  ----- SIGN IN WITH GOOGLE ------
 
     suspend fun signInWithGoogle(): FirebaseUser {
 
-
+//        Defines credential type : Google Id Token
         val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false) //Users can choose between any google account on the device
-            .setServerClientId(webClientId)
-            .setAutoSelectEnabled(false) //allow all user account, not only the previous we signed in with
+            .setFilterByAuthorizedAccounts(false) //Users can choose between any Google account on the device
+            .setServerClientId(webClientId) // identifies the firebase app to Google
+            .setAutoSelectEnabled(false) // forces the account selector to display even if there is only one account
             .build()
 
-        // Create the Credential Manager request
+        // Create the Credential Manager request with this Google credential
+        // GetCredentialRequest can accept multiple credential types simultaneously
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(googleIdOption)
             .build()
 
+        // Displays the native Android Google account selector
         val result = CredentialManager.create(context).getCredential(
             request = request,
             context = context
@@ -86,23 +94,28 @@ class AuthRepository(private val context: Context) {
     }
 
 
-    //    Conversion du token Google en credential Firebase et connexion a Firebase
+    // Converts the Google ID Token into a Firebase credential and signs in to Firebase
     private suspend fun handleSignInWithGoogle(result: GetCredentialResponse): FirebaseUser {
         val credential = result.credential
 
-        // Check if credential is of type Google ID
+        // Check if credential is of type Google ID and not another credential type
         if (credential is CustomCredential
             && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         ) {
             try {
 
-                // Create Google ID Token
+                // Parses the raw credential data into a GoogleIdTokenCredential object
                 val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
 
-                // Sign in to Firebase with using the token
+                // Converts the Google JWT into a Firebase-readable credential
                 val authCredential = GoogleAuthProvider.getCredential(
                     googleIdTokenCredential.idToken, null
                 )
+
+                // Sends the Firebase credential to Firebase Auth
+                // Firebase verifies the token against Google's servers
+                // Creates or retrieves the user in Firebase, then returns an AuthResult
+                // Suspends the coroutine until Firebase responds
                 val authResult = firebaseAuth.signInWithCredential(authCredential).await()
 
                 return authResult.user ?: throw Exception("Error on Google Log in: User is null")
@@ -118,63 +131,64 @@ class AuthRepository(private val context: Context) {
 
 //   ----- SIGN IN WITH GITHUB -----
 
-
-    // Coroutine suspendCancellable : Le Cancel permet d'annuler la corritine si l'utilisateur quitte l'ecran github
-//    1. startActivityForSignInWithProvider() s'exécute → ouvre le navigateur/webview GitHub
-//    2. La fonction atteint la fin du bloc suspendCancellableCoroutine → la coroutine se suspend
-//    3. L'utilisateur se connecte sur GitHub
-//    4. GitHub renvoie le résultat à Firebase
-//    5. Firebase appelle addOnSuccessListener ou addOnFailureListener
-//    6. continuation.resume() est appelé → la coroutine reprend
+// Firebase's GitHub API only provides callbacks (addOnSuccessListener/addOnFailureListener)
+// suspendCancellableCoroutine bridges the callback world and the coroutine world :
+//    1. startActivityForSignInWithProvider() opens the browser on the GitHub login page
+//    2. The coroutine suspends at the end of the suspendCancellableCoroutine block
+//    3. The user authenticates on GitHub
+//    4. GitHub sends the result back to Firebase
+//    5. Firebase calls addOnSuccessListener or addOnFailureListener
+//    6. continuation.resume() is called → the coroutine resumes
+// The Cancellable part allows the coroutine to be cancelled if the user leaves the app
+// while waiting for GitHub to respond (e.g. Android kills the app to free RAM)
 
     suspend fun signInWithGithub(activity: Activity): Result<FirebaseUser> =
         suspendCancellableCoroutine { continuation ->
 
-            // configue du provider pour Github
+            // Configures the GitHub OAuth provider and requests access to email and profile data
             val provider = OAuthProvider.newBuilder("github.com")
             provider.scopes = listOf("user:email", "read:user")
 
-            // gestion de la persistance.
-            // Si imaginons le telephone a tue diaryapp pour liberer de la RAM pour ouvrir la page internet,
-            // on doit pouvoir recuperer la tache quand on revient sur l'application.
-            // Si pas de tache en cours (on clique pour la premiere fois) ca lance la tache de demande de connexion,
-            // sinon on recupere celle qui etait lancee
+            // Checks if a sign-in task was already started before the app was killed by Android
+            // If a pending task exists, reuses it instead of starting a new OAuth flow
+            // If no pending task exists, starts a new one by opening the browser on GitHub
             val pendingResultTask = firebaseAuth.pendingAuthResult
             val task = pendingResultTask ?: firebaseAuth.startActivityForSignInWithProvider(
                 activity,
                 provider.build()
             )
 
-            // Ici on attend la reponse de Github. La coroutine est suspendue le temps d'avoir la reponse.
-            // On attend les callback OnSuccess ou OnFailure de Github
-
+            // Registers the callbacks that will resume the coroutine once Firebase responds
+            // The coroutine stays suspended until one of these callbacks is called
             task.addOnSuccessListener { authResult ->
                 val user = authResult.user
 
-                // On recupere les donnees du profile envoyees par Github
+                // Retrieves the GitHub profile data sent back by Firebase
                 val profile = authResult.additionalUserInfo?.profile
 
                 if (user != null) {
-                    // Github n'a pas forcement de display name, alors on recupere le login
+                    // GitHub does not guarantee a display name, so we retrieve the login as a fallback
                     val githubLogin = profile?.get("login") as? String
 
-                    // si on n'a pas le display name, on va utiliser le Login a la place
+                    // If the user has no display name, updates the Firebase profile with the GitHub login
                     if (user.displayName.isNullOrEmpty() && githubLogin != null) {
 
-                        // Demande a Firebase de remplacer le display name par le login dans la base de donnee
+                        // Builds the profile update request with the GitHub login as display name
                         val profileUpdates = UserProfileChangeRequest.Builder()
                             .setDisplayName(githubLogin)
                             .build()
 
-                        // On demande et attend la mise a jour du profil sur Firebase
+                        // Sends the profile update to Firebase
+                        // Resumes the coroutine once the update is complete
+                        // Checks isActive first in case the app was killed while waiting
                         user.updateProfile(profileUpdates).addOnCompleteListener {
-                            // on verifie que la coroutine est toujours en cours. Si l'utilisateur a pas quitte la page de connexion
                             if (continuation.isActive) {
                                 continuation.resume(Result.success(authResult.user!!))
                             }
                         }
                     } else {
-                        // si on a bien un display name via github
+                        // GitHub provided a display name, no profile update needed
+                        // Checks isActive in case the app was killed while waiting for Firebase
                         if (continuation.isActive) {
                             continuation.resume(Result.success(authResult.user!!))
                         }

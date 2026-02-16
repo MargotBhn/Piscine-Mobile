@@ -169,7 +169,7 @@ fun Diary(authViewModel: AuthViewModel) {
         )
 
         // -------------------------------------
-        //             VIEW DELETE - Selected entry
+        //             VIEW / DELETE - Selected entry
         // -------------------------------------
         selectedEntry?.let {
             DisplayEntry(
