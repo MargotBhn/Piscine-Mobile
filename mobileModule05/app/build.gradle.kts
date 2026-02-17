@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.diary_app"
+    namespace = "com.example.advanced_diary_app"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.diary_app"
+        applicationId = "com.example.advanced_diary_app"
         minSdk = 25
         targetSdk = 36
         versionCode = 1

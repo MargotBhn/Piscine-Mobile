@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "diary_app"
+rootProject.name = "advanced_diary_app"
 include(":app")
  
