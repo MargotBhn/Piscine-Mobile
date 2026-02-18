@@ -24,6 +24,9 @@ class DiaryViewModel() : ViewModel(){
     private val  _isLoading= MutableStateFlow<Boolean>(false)
     val isLoading = _isLoading.asStateFlow()
 
+    private val _profilePageSelected = MutableStateFlow(true)
+    val profilePageSelected = _profilePageSelected.asStateFlow()
+
     fun setSnackBarErrorMessage(value : String) {
         _snackBarErrorMessage.value = value
     }
@@ -112,6 +115,10 @@ class DiaryViewModel() : ViewModel(){
     override fun onCleared() {
         super.onCleared()
         listenerRegistration?.remove()
+    }
+
+    fun setProfilePageSelected(bool: Boolean){
+        _profilePageSelected.value = bool
     }
 
 

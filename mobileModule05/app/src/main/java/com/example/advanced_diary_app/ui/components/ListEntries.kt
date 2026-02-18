@@ -37,15 +37,16 @@ fun ListEntries(
     selectEntry : (Diary) -> Unit
 ){
 
-
-
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
+//        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(diary) { entry ->
             Row(
                 modifier = Modifier
+                    .padding(10.dp)
                     .fillMaxSize()
                     .height(100.dp)
                     .clip(RoundedCornerShape(12.dp))
