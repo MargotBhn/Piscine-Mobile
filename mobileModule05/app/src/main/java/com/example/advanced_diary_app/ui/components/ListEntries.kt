@@ -34,11 +34,12 @@ import java.util.Locale
 @Composable
 fun ListEntries(
     diary : List<Diary>,
-    selectEntry : (Diary) -> Unit
+    selectEntry : (Diary) -> Unit,
+    modifier: Modifier = Modifier
 ){
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
 //        horizontalAlignment = Alignment.CenterHorizontally

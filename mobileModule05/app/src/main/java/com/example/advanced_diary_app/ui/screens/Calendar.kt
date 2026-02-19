@@ -1,16 +1,21 @@
 package com.example.advanced_diary_app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,23 +57,21 @@ import java.util.Locale
 fun CalendarPage(
     diaryViewModel: DiaryViewModel
 ) {
-
-    val currentMonth = remember { YearMonth.now() }
-    val startMonth = remember { currentMonth.minusMonths(100) }
-    val endMonth = remember { currentMonth.plusMonths(100) }
-    val daysOfWeek = daysOfWeek(firstDayOfWeek = DayOfWeek.MONDAY)
-    var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
-    var selectedEntries by remember { mutableStateOf<List<Diary>?>(null) }
-
-    var selectedEntry by remember { mutableStateOf<Diary?>(null) }
-
     var listEntriesDates by remember { mutableStateOf<List<LocalDate>?>(null) }
-
     val entries by diaryViewModel.diaryList.collectAsStateWithLifecycle()
 
     listEntriesDates = entries.map { entry ->
         entry.date.toDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
     }
+
+    val currentMonth = remember { YearMonth.now() }
+    val startMonth = remember { currentMonth.minusMonths(100) }
+    val endMonth = remember { currentMonth }
+    val daysOfWeek = daysOfWeek(firstDayOfWeek = DayOfWeek.MONDAY)
+    var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
+    var selectedEntries by remember { mutableStateOf<List<Diary>?>(null) }
+
+    var selectedEntry by remember { mutableStateOf<Diary?>(null) }
 
     val state = rememberCalendarState(
         startMonth = startMonth,
@@ -77,7 +80,6 @@ fun CalendarPage(
         firstDayOfWeek = daysOfWeek.first()
     )
     LaunchedEffect(selectedDate, entries) {
-        println("selectedDate =  $selectedDate")
         selectedEntries = entries.filter { entry ->
             entry.date
                 .toDate()
@@ -85,25 +87,27 @@ fun CalendarPage(
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate() == selectedDate
         }
-        println(selectedEntries)
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
+        modifier = Modifier
+            .fillMaxSize()
+        ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .padding(20.dp),
         ) {
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
                     .background(color = BlancCasse)
+
             ) {
                 HorizontalCalendar(
                     state = state,
-//            dayContent = { Day(it) },
                     dayContent = { day ->
                         Day(
                             day,
@@ -149,24 +153,41 @@ fun Day(
     listEntriesDates: List<LocalDate>?,
     onClick: (CalendarDay) -> Unit
 ) {
-    Box(
+    val hasEntries = listEntriesDates?.contains(day.date) == true
+    Column(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(CircleShape)
-            .background(
-                color = when {
-                    isSelected -> Orange
-                    !listEntriesDates.isNullOrEmpty() && listEntriesDates.contains(day.date) -> Bleu
-                    else -> Color.Transparent
-                }
-            )
             .clickable(
                 enabled = day.position == DayPosition.MonthDate,
                 onClick = { onClick(day) }
             ),
-        contentAlignment = Alignment.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = day.date.dayOfMonth.toString())
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .then(
+                    if (isSelected) Modifier.border(2.dp, Orange, CircleShape)
+                    else Modifier
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = day.date.dayOfMonth.toString(),
+                color = if (day.position == DayPosition.MonthDate) Bleu else Color.Gray
+            )
+        }
+
+            Spacer(modifier = Modifier.height(2.dp))
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(color = if (hasEntries) Orange else Color.Transparent)
+            )
+
     }
 }
 
@@ -190,6 +211,7 @@ private fun MonthHeader(calendarMonth: CalendarMonth, daysOfWeek: List<DayOfWeek
                 text = "${calendarMonth.yearMonth.month} ${calendarMonth.yearMonth.year}",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
+                color = Bleu
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -198,7 +220,8 @@ private fun MonthHeader(calendarMonth: CalendarMonth, daysOfWeek: List<DayOfWeek
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = Bleu
                 )
             }
 

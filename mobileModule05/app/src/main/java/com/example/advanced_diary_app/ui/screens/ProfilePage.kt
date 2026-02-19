@@ -145,34 +145,39 @@ fun ProfilePage(
                     modifier = Modifier
                         .padding(top = 10.dp)
                         .weight(1f)
-                        .border(10.dp, Color.Black.copy(alpha = 0.5f))
-                        .padding(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                    ) {
-                        Row(
+                    if (diaryList.isNotEmpty()) {
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color.Black.copy(alpha = 0.5f)),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
+                                .fillMaxSize()
+                                .border(10.dp, Color.Black.copy(alpha = 0.5f))
                         ) {
-                            Text(
-                                text = "Your last diary entries",
-                                fontSize = 20.sp,
-                                color = BlancCasse,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        if (diaryList.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp)
+                                    .background(Color.Black.copy(alpha = 0.5f)),
+
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    text = "Your last diary entries",
+                                    fontSize = 20.sp,
+                                    color = BlancCasse,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
                             ListEntries(
                                 diary = if (diaryList.size == 1) diaryList.subList(
                                     0,
                                     1
                                 ) else diaryList.subList(0, 2),
-                                selectEntry = { selectedEntry = it })
+                                selectEntry = { selectedEntry = it },
+                                modifier = Modifier.padding(horizontal = 10.dp)
+                            )
+
                         }
                     }
                 }
