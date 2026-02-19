@@ -1,4 +1,4 @@
-package com.example.advanced_diary_app.ui.components
+package com.example.advanced_diary_app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.advanced_diary_app.data.models.Diary
+import com.example.advanced_diary_app.ui.components.DisplayEntry
+import com.example.advanced_diary_app.ui.components.ListEntries
 import com.example.advanced_diary_app.ui.theme.BlancCasse
 import com.example.advanced_diary_app.ui.theme.Bleu
 import com.example.advanced_diary_app.ui.theme.Orange
@@ -38,19 +40,16 @@ import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.CalendarMonth
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
-import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
 
 @Composable
 fun CalendarPage(
-//    entries: List<Diary>,
     diaryViewModel: DiaryViewModel
 ) {
 
@@ -77,7 +76,7 @@ fun CalendarPage(
         firstVisibleMonth = currentMonth,
         firstDayOfWeek = daysOfWeek.first()
     )
-    LaunchedEffect(selectedDate) {
+    LaunchedEffect(selectedDate, entries) {
         println("selectedDate =  $selectedDate")
         selectedEntries = entries.filter { entry ->
             entry.date
