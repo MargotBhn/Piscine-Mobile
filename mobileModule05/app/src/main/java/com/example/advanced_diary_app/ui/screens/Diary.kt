@@ -80,59 +80,64 @@ fun Diary(authViewModel: AuthViewModel) {
             currentToast.value?.show()
         }
     }
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
     ) {
-        Row(
-            modifier = Modifier.weight(12f)
-        ){
-            if (profilePageSelected) {
-                ProfilePage(
-                    diaryViewModel = diaryViewModel,
-                    authViewModel = authViewModel,
-                    diaryList = diaryList,
-                    user = user!!
-                )
-            } else {
-                CalendarPage()
-            }
-        }
-
-
-        Row(
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-
+                .fillMaxSize()
         ) {
+            Row(
+                modifier = Modifier.weight(12f)
+            ) {
+                if (profilePageSelected) {
+                    ProfilePage(
+                        diaryViewModel = diaryViewModel,
+                        authViewModel = authViewModel,
+                        diaryList = diaryList,
+                        user = user!!
+                    )
+                } else {
+                    CalendarPage(diaryViewModel = diaryViewModel)
+                }
+            }
 
-            DiaryIconButton(
-                onClick = { diaryViewModel.setProfilePageSelected(true) },
-                modifier = Modifier
-                    .size(40.dp),
-                icon = painterResource(id = R.drawable.person),
-                iconColor = BlancCasse,
-                iconModifier = Modifier.size(24.dp),
-                border = BorderStroke(2.dp, Color.White),
-                contentDescription = "Navigate to Profile",
-                backgroundColor = Bleu,
-            )
 
-            DiaryIconButton(
-                onClick = { diaryViewModel.setProfilePageSelected(false) },
+            Row(
                 modifier = Modifier
-                    .size(40.dp),
-                icon = painterResource(id = R.drawable.calendar_month),
-                iconColor = BlancCasse,
-                iconModifier = Modifier.size(24.dp),
-                border = BorderStroke(2.dp, Color.White),
-                contentDescription = "Navigate to Agenda",
-                backgroundColor = Bleu,
-            )
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                DiaryIconButton(
+                    onClick = { diaryViewModel.setProfilePageSelected(true) },
+                    modifier = Modifier
+                        .size(40.dp),
+                    icon = painterResource(id = R.drawable.person),
+                    iconColor = BlancCasse,
+                    iconModifier = Modifier.size(24.dp),
+                    border = BorderStroke(2.dp, Color.White),
+                    contentDescription = "Navigate to Profile",
+                    backgroundColor = Bleu,
+                )
+
+                DiaryIconButton(
+                    onClick = { diaryViewModel.setProfilePageSelected(false) },
+                    modifier = Modifier
+                        .size(40.dp),
+                    icon = painterResource(id = R.drawable.calendar_month),
+                    iconColor = BlancCasse,
+                    iconModifier = Modifier.size(24.dp),
+                    border = BorderStroke(2.dp, Color.White),
+                    contentDescription = "Navigate to Agenda",
+                    backgroundColor = Bleu,
+                )
+            }
         }
     }
 }

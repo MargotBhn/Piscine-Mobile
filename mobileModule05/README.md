@@ -30,3 +30,6 @@ The app supports two sign-in methods:
 
 - **Google** — uses the native Android account selector
 - **GitHub** — redirects to the GitHub login page in the browser
+
+## Calendar used
+https://github.com/kizitonwose/Calendar

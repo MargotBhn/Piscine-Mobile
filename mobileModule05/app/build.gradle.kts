@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.advanced_diary_app"
-        minSdk = 25
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -73,6 +73,10 @@ dependencies {
     implementation(libs.googleid)
 
     implementation(libs.androidx.compose.ui.text.google.fonts)
+
+    implementation("com.kizitonwose.calendar:compose:2.6.0")
+
+
 
 
 }
