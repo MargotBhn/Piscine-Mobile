@@ -1,6 +1,5 @@
 package com.example.advanced_diary_app.ui.screens
 
-import android.icu.util.LocaleData
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,7 +68,6 @@ fun CalendarPage(
     val endMonth = remember { currentMonth }
     val daysOfWeek = daysOfWeek(firstDayOfWeek = DayOfWeek.MONDAY)
     var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
-//    var selectedEntries by remember { mutableStateOf<List<Diary>?>(null) }
 
     var selectedEntry by remember { mutableStateOf<Diary?>(null) }
 
@@ -107,6 +105,9 @@ fun CalendarPage(
                     .background(color = BlancCasse)
 
             ) {
+                // -------------------------------------
+                //              Calendar
+                // -------------------------------------
                 HorizontalCalendar(
                     state = state,
                     dayContent = { day ->
@@ -123,7 +124,9 @@ fun CalendarPage(
                     monthHeader = { month -> MonthHeader(month, daysOfWeek) }
                 )
             }
-//        List des entries selectionnees
+            // -------------------------------------
+            //              Diary Entries
+            // -------------------------------------
             Row(modifier = Modifier.weight(1f)) {
                 if (selectedEntries.isNotEmpty()) {
                     ListEntries(
@@ -135,7 +138,9 @@ fun CalendarPage(
         }
 
 
-        // Affiche l'entry choisie
+        // -------------------------------------
+        //      Display Selected Entry
+        // -------------------------------------
         selectedEntry?.let {
             DisplayEntry(
                 entry = it,

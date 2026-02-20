@@ -83,6 +83,10 @@ fun Diary(authViewModel: AuthViewModel) {
             Row(
                 modifier = Modifier.weight(12f)
             ) {
+
+                // -------------------------------------
+                //              Profile Page
+                // -------------------------------------
                 if (profilePageSelected) {
                     ProfilePage(
                         diaryViewModel = diaryViewModel,
@@ -91,10 +95,15 @@ fun Diary(authViewModel: AuthViewModel) {
                         user = user!!
                     )
                 } else {
+                    // -------------------------------------
+                    //              Calendar Page
+                    // -------------------------------------
                     CalendarPage(diaryViewModel = diaryViewModel)
                 }
             }
-
+            // -------------------------------------
+            //              Navigation Menu - Profile Page /  Calendar
+            // -------------------------------------
 
             Row(
                 modifier = Modifier

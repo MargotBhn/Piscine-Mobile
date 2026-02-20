@@ -46,7 +46,6 @@ fun DisplayEntry(
     onDismiss: () -> Unit,
     diaryViewModel: DiaryViewModel
 ) {
-    println("INSIDE DISAPLY ENTRY, entry = $entry")
     val feeling = Feeling.fromFirebaseValue(entry.feeling)
     val formatedDate =
         SimpleDateFormat("dd MMM yyyy", Locale.FRENCH).format(entry.date.toDate())
