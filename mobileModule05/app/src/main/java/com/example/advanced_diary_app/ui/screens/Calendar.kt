@@ -1,5 +1,6 @@
 package com.example.advanced_diary_app.ui.screens
 
+import android.icu.util.LocaleData
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +69,7 @@ fun CalendarPage(
     val endMonth = remember { currentMonth }
     val daysOfWeek = daysOfWeek(firstDayOfWeek = DayOfWeek.MONDAY)
     var selectedDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
-    var selectedEntries by remember { mutableStateOf<List<Diary>?>(null) }
+//    var selectedEntries by remember { mutableStateOf<List<Diary>?>(null) }
 
     var selectedEntry by remember { mutableStateOf<Diary?>(null) }
 
@@ -79,11 +79,12 @@ fun CalendarPage(
         firstVisibleMonth = currentMonth,
         firstDayOfWeek = daysOfWeek.first()
     )
-    LaunchedEffect(selectedDate, entries) {
-        selectedEntries = entries.filter { entry ->
-            entry.date
-                .toDate()
-                .toInstant()
+
+//    Recalcule seulement si sectedDate ou entries change
+//    Equivalent launchedEffect mais pour calculs synchrones
+    val selectedEntries = remember(selectedDate, entries) {
+        entries.filter { entry ->
+            entry.date.toDate().toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate() == selectedDate
         }
@@ -92,7 +93,7 @@ fun CalendarPage(
     Box(
         modifier = Modifier
             .fillMaxSize()
-        ) {
+    ) {
         Column(
             modifier =
                 Modifier
@@ -112,19 +113,21 @@ fun CalendarPage(
                         Day(
                             day,
                             isSelected = selectedDate == day.date,
-                            listEntriesDates = listEntriesDates
-                        ) { day ->
-                            selectedDate = if (selectedDate == day.date) null else day.date
-                        }
+                            listEntriesDates = listEntriesDates,
+                            onClick =
+                                { day ->
+                                    selectedDate = if (selectedDate == day.date) null else day.date
+                                }
+                        )
                     },
                     monthHeader = { month -> MonthHeader(month, daysOfWeek) }
                 )
             }
 //        List des entries selectionnees
             Row(modifier = Modifier.weight(1f)) {
-                if (!selectedEntries.isNullOrEmpty()) {
+                if (selectedEntries.isNotEmpty()) {
                     ListEntries(
-                        diary = selectedEntries!!,
+                        diary = selectedEntries,
                         selectEntry = { selectedEntry = it }
                     )
                 }
@@ -176,17 +179,19 @@ fun Day(
         ) {
             Text(
                 text = day.date.dayOfMonth.toString(),
-                color = if (day.position == DayPosition.MonthDate) Bleu else Color.Gray
+                color = if (day.position == DayPosition.MonthDate && day.date <= LocalDate.now()) Bleu else Color.Gray,
+                fontWeight = if(day.date == LocalDate.now()) FontWeight.ExtraBold else FontWeight.Medium
+
             )
         }
 
-            Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(color = if (hasEntries) Orange else Color.Transparent)
-            )
+        Spacer(modifier = Modifier.height(2.dp))
+        Box(
+            modifier = Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(color = if (hasEntries) Orange else Color.Transparent)
+        )
 
     }
 }
@@ -208,7 +213,7 @@ private fun MonthHeader(calendarMonth: CalendarMonth, daysOfWeek: List<DayOfWeek
             ) {
             Text(
                 textAlign = TextAlign.Center,
-                text = "${calendarMonth.yearMonth.month} ${calendarMonth.yearMonth.year}",
+                text = "${calendarMonth.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${calendarMonth.yearMonth.year}",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Bleu
